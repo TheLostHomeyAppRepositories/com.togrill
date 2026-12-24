@@ -1,6 +1,6 @@
 # ToGrill BBQ Thermometer — Manual
 
-A short guide to the Homey app for the **ToGrill AT-02**.
+A short guide to the Homey app for the **ToGrill AT-02** and the **Typhur Sync Dual**.
 
 🇬🇧 [English](#english) · 🇸🇪 [Svenska](#svenska)
 
@@ -67,6 +67,23 @@ they drive. 0 = off. The grill range is **0–280 °C**.
   Set grill type · Set taste.
 
 Probe pickers in Flows list only the probes connected right now.
+
+### Typhur Sync Dual
+
+The app also reads a **Typhur Sync Dual (WT03)** over Bluetooth. It works like the AT-02: the same alarms, limits
+and timer per probe, and the same Flow cards. These are different:
+
+- **Target and cook** are set on the base or in the Typhur app, not from Homey. Homey reads the target and uses it for
+  the alarm and in Flows.
+- **Homey alarm min, Homey alarm max and Homey timer** are kept in Homey only. Nothing is sent to the base, and the base
+  does not beep for them. 0 means off.
+- **Grill temperature** is measured by each probe. Homey alarm max looks at the warmest probe, min at the coldest.
+- **Only on the Typhur:** status, time left and battery per probe, and the Flow triggers *Probe status changed* and *Time
+  to remove the food from the heat*. **Only on the AT-02:** grill type, taste and the Flow card for the target.
+- **One at a time over Bluetooth:** if the Typhur app connects over Bluetooth, Homey loses contact. Turn off Bluetooth for
+  the Typhur app on every phone that uses it (iPhone: Settings → Apps → Typhur → Bluetooth) and leave it off. The app
+  then uses Wi-Fi, and both work at the same time. Homey reconnects by itself, normally within a minute or two.
+- If the base asks to be paired, tap **OK** on the base within 30 seconds.
 
 ---
 
@@ -136,3 +153,21 @@ Sondväljare i Flows visar bara sonder som är anslutna just nu.
 
 *This app is an independent, unofficial integration and is not affiliated with ToGrill. See
 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) for attribution.*
+
+### Typhur Sync Dual
+
+Appen läser också av en **Typhur Sync Dual (WT03)** via Bluetooth. Den fungerar som AT-02: samma larm, gränser och timer
+per sond, och samma Flow-kort. Det här skiljer:
+
+- **Mål och tillagning** ställs in på basen eller i Typhur-appen, inte från Homey. Homey läser av målet och använder det
+  för larmet och i Flows.
+- **Homey-larm min, Homey-larm max och Homey-timer** finns bara i Homey. Inget skickas till basen, och basen piper inte
+  för dem. 0 betyder av.
+- **Grilltemperaturen** mäts av varje sond. Homey-larm max tittar på den varmaste sonden, min på den kallaste.
+- **Finns bara på Typhur:** status, tid kvar och batteri per sond, och Flow-utlösarna *Sondens status ändrades* och *Dags
+  att ta maten från värmen*. **Finns bara på AT-02:** grilltyp, stekgrad och Flow-kortet för målet.
+- **En åt gången via Bluetooth:** om Typhur-appen ansluter via Bluetooth tappar Homey kontakten. Stäng av Bluetooth för
+  Typhur-appen på alla telefoner som använder den (iPhone: Inställningar → Appar → Typhur → Bluetooth) och låt det vara
+  avstängt. Appen använder då Wi-Fi, och båda fungerar samtidigt. Homey ansluter igen av sig själv, normalt inom någon minut
+  eller två.
+- Om basen frågar om parkoppling: tryck **OK** på basen inom 30 sekunder.

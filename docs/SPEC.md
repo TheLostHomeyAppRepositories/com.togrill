@@ -17,10 +17,12 @@ set target, min, max, timer, grill type and taste per probe.
 |---|---|
 | `app.js` | Starts the app, nothing else. |
 | `lib/togrill-protocol.js` | Packs and unpacks Bluetooth packets. No Homey code. |
+| `lib/probe-device.js` | Shared by all thermometers: timer, alarms and their Flow triggers. |
 | `drivers/at02/driver.js` | Pairing and Flow card listeners. |
 | `drivers/at02/device.js` | Connection, polling, alarms, capabilities, migrations. |
 | `drivers/at02/driver.compose.json` | Capabilities and their options for newly paired devices. |
-| `drivers/at02/driver.flow.compose.json` | Flow cards. |
+| `drivers/at02/driver.flow.compose.json` | Flow cards only the AT-02 has. |
+| `.homeycompose/flow/` | Flow cards shared with the Typhur. |
 | `drivers/at02/driver.settings.compose.json` | Device settings. |
 | `.homeycompose/capabilities/*.json` | The app's own capabilities. |
 | `.homeycompose/app.json` | Manifest source. `app.json` is generated from it. |

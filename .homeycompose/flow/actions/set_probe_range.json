@@ -1,0 +1,52 @@
+{
+  "id": "set_probe_range",
+  "title": {
+    "en": "Set probe temperature range",
+    "sv": "Ange sondtemperaturintervall"
+  },
+  "titleFormatted": {
+    "en": "Set range for [[probe]] to [[min_temp]]–[[max_temp]] °C",
+    "sv": "Ange intervall för [[probe]] till [[min_temp]]–[[max_temp]] °C"
+  },
+  "hint": {
+    "en": "Alarm fires if temperature goes below min or above max. On the Typhur, this only sets the alarm limits in Homey. Nothing is sent to the base.",
+    "sv": "Larm utlöses om temperaturen understiger min eller överstiger max. På Typhur ställer detta bara in larmgränserna i Homey. Inget skickas till basen."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=at02|typhur-wt03"
+    },
+    {
+      "name": "probe",
+      "type": "autocomplete",
+      "title": {
+        "en": "Probe",
+        "sv": "Sond"
+      }
+    },
+    {
+      "name": "min_temp",
+      "type": "number",
+      "title": {
+        "en": "Min",
+        "sv": "Min"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1
+    },
+    {
+      "name": "max_temp",
+      "type": "number",
+      "title": {
+        "en": "Max",
+        "sv": "Max"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1
+    }
+  ]
+}

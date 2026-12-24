@@ -1,0 +1,41 @@
+{
+  "id": "set_probe_timer_minutes",
+  "title": {
+    "en": "Set probe timer in minutes",
+    "sv": "Ange sond-timer i minuter"
+  },
+  "titleFormatted": {
+    "en": "Set timer for [[probe]] to [[minutes]] minutes",
+    "sv": "Ange timer för [[probe]] till [[minutes]] minuter"
+  },
+  "hint": {
+    "en": "Up to 360 minutes (6 hours). 0 = no timer. The timer runs in Homey and is not shown on the thermometer.",
+    "sv": "Upp till 360 minuter (6 timmar). 0 = ingen timer. Timern går i Homey och visas inte på termometern."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=at02|typhur-wt03"
+    },
+    {
+      "name": "probe",
+      "type": "autocomplete",
+      "title": {
+        "en": "Probe",
+        "sv": "Sond"
+      }
+    },
+    {
+      "name": "minutes",
+      "type": "number",
+      "title": {
+        "en": "Minutes",
+        "sv": "Minuter"
+      },
+      "min": 0,
+      "max": 360,
+      "step": 1
+    }
+  ]
+}

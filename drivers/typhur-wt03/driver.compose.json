@@ -1,0 +1,284 @@
+{
+  "name": {
+    "en": "Typhur Sync Dual",
+    "sv": "Typhur Sync Dual"
+  },
+  "class": "sensor",
+  "capabilities": [
+    "measure_temperature.probe1",
+    "measure_temperature.probe2",
+    "measure_temperature.ambient1",
+    "measure_temperature.ambient2",
+    "measure_battery",
+    "alarm_generic.probe1",
+    "alarm_generic.probe2",
+    "alarm_generic.ambient_high",
+    "alarm_generic.ambient_low",
+    "alarm_generic.probe_disconnected",
+    "measure_temperature.target1",
+    "measure_temperature.target2",
+    "togrill_min.probe1",
+    "togrill_min.probe2",
+    "togrill_max.probe1",
+    "togrill_max.probe2",
+    "togrill_timer.probe1",
+    "togrill_timer.probe2",
+    "togrill_min.ambient",
+    "togrill_max.ambient",
+    "typhur_state.probe1",
+    "typhur_state.probe2",
+    "typhur_time_left.probe1",
+    "typhur_time_left.probe2",
+    "measure_battery.probe1",
+    "measure_battery.probe2"
+  ],
+  "capabilitiesOptions": {
+    "measure_temperature.probe1": {
+      "title": {
+        "en": "Probe 1",
+        "sv": "Sond 1"
+      },
+      "decimals": 1
+    },
+    "measure_temperature.probe2": {
+      "title": {
+        "en": "Probe 2",
+        "sv": "Sond 2"
+      },
+      "decimals": 1
+    },
+    "measure_temperature.ambient1": {
+      "title": {
+        "en": "Grill Temp – Probe 1",
+        "sv": "Grilltemperatur – Sond 1"
+      },
+      "decimals": 1
+    },
+    "measure_temperature.ambient2": {
+      "title": {
+        "en": "Grill Temp – Probe 2",
+        "sv": "Grilltemperatur – Sond 2"
+      },
+      "decimals": 1
+    },
+    "alarm_generic.probe1": {
+      "title": {
+        "en": "Probe 1 Alarm",
+        "sv": "Sond 1-larm"
+      },
+      "insightsTitleTrue": {
+        "en": "Probe 1 alarm",
+        "sv": "Larm för sond 1"
+      },
+      "insightsTitleFalse": {
+        "en": "Probe 1 alarm over",
+        "sv": "Larmet för sond 1 är över"
+      }
+    },
+    "alarm_generic.probe2": {
+      "title": {
+        "en": "Probe 2 Alarm",
+        "sv": "Sond 2-larm"
+      },
+      "insightsTitleTrue": {
+        "en": "Probe 2 alarm",
+        "sv": "Larm för sond 2"
+      },
+      "insightsTitleFalse": {
+        "en": "Probe 2 alarm over",
+        "sv": "Larmet för sond 2 är över"
+      }
+    },
+    "alarm_generic.ambient_high": {
+      "title": {
+        "en": "High Grill Temp",
+        "sv": "Hög grilltemperatur"
+      },
+      "insightsTitleTrue": {
+        "en": "The grill is too hot",
+        "sv": "Grillen är för varm"
+      },
+      "insightsTitleFalse": {
+        "en": "The grill is no longer too hot",
+        "sv": "Grillen är inte längre för varm"
+      }
+    },
+    "alarm_generic.ambient_low": {
+      "title": {
+        "en": "Low Grill Temp",
+        "sv": "Låg grilltemperatur"
+      },
+      "insightsTitleTrue": {
+        "en": "The grill is too cold",
+        "sv": "Grillen är för kall"
+      },
+      "insightsTitleFalse": {
+        "en": "The grill is no longer too cold",
+        "sv": "Grillen är inte längre för kall"
+      }
+    },
+    "alarm_generic.probe_disconnected": {
+      "title": {
+        "en": "Probe Disconnected",
+        "sv": "Sond urkopplad"
+      },
+      "insightsTitleTrue": {
+        "en": "A probe was disconnected",
+        "sv": "En sond kopplades ur"
+      },
+      "insightsTitleFalse": {
+        "en": "Probe disconnected alarm is over",
+        "sv": "Larmet om urkopplad sond är över"
+      }
+    },
+    "measure_temperature.target1": {
+      "title": {
+        "en": "Target from base – Probe 1",
+        "sv": "Mål från basen – Sond 1"
+      },
+      "decimals": 1
+    },
+    "measure_temperature.target2": {
+      "title": {
+        "en": "Target from base – Probe 2",
+        "sv": "Mål från basen – Sond 2"
+      },
+      "decimals": 1
+    },
+    "togrill_min.probe1": {
+      "title": {
+        "en": "Homey alarm min – Probe 1",
+        "sv": "Homey-larm min – Sond 1"
+      }
+    },
+    "togrill_min.probe2": {
+      "title": {
+        "en": "Homey alarm min – Probe 2",
+        "sv": "Homey-larm min – Sond 2"
+      }
+    },
+    "togrill_max.probe1": {
+      "title": {
+        "en": "Homey alarm max – Probe 1",
+        "sv": "Homey-larm max – Sond 1"
+      }
+    },
+    "togrill_max.probe2": {
+      "title": {
+        "en": "Homey alarm max – Probe 2",
+        "sv": "Homey-larm max – Sond 2"
+      }
+    },
+    "togrill_timer.probe1": {
+      "title": {
+        "en": "Homey timer – Probe 1",
+        "sv": "Homey-timer – Sond 1"
+      },
+      "min": 0,
+      "max": 360,
+      "step": 1,
+      "units": "min"
+    },
+    "togrill_timer.probe2": {
+      "title": {
+        "en": "Homey timer – Probe 2",
+        "sv": "Homey-timer – Sond 2"
+      },
+      "min": 0,
+      "max": 360,
+      "step": 1,
+      "units": "min"
+    },
+    "togrill_min.ambient": {
+      "title": {
+        "en": "Homey alarm min – Grill",
+        "sv": "Homey-larm min – Grill"
+      },
+      "min": 0,
+      "max": 280,
+      "step": 1,
+      "units": "°C"
+    },
+    "togrill_max.ambient": {
+      "title": {
+        "en": "Homey alarm max – Grill",
+        "sv": "Homey-larm max – Grill"
+      },
+      "min": 0,
+      "max": 280,
+      "step": 1,
+      "units": "°C"
+    },
+    "typhur_state.probe1": {
+      "title": {
+        "en": "Status – Probe 1",
+        "sv": "Status – Sond 1"
+      }
+    },
+    "typhur_state.probe2": {
+      "title": {
+        "en": "Status – Probe 2",
+        "sv": "Status – Sond 2"
+      }
+    },
+    "typhur_time_left.probe1": {
+      "title": {
+        "en": "Time left – Probe 1",
+        "sv": "Tid kvar – Sond 1"
+      }
+    },
+    "typhur_time_left.probe2": {
+      "title": {
+        "en": "Time left – Probe 2",
+        "sv": "Tid kvar – Sond 2"
+      }
+    },
+    "measure_battery.probe1": {
+      "title": {
+        "en": "Battery – Probe 1",
+        "sv": "Batteri – Sond 1"
+      }
+    },
+    "measure_battery.probe2": {
+      "title": {
+        "en": "Battery – Probe 2",
+        "sv": "Batteri – Sond 2"
+      }
+    }
+  },
+  "images": {
+    "small": "/drivers/typhur-wt03/assets/images/small.png",
+    "large": "/drivers/typhur-wt03/assets/images/large.png",
+    "xlarge": "/drivers/typhur-wt03/assets/images/xlarge.jpg"
+  },
+  "connectivity": [
+    "ble"
+  ],
+  "energy": {
+    "batteries": [
+      "INTERNAL"
+    ]
+  },
+  "platforms": [
+    "local"
+  ],
+  "pair": [
+    {
+      "id": "start",
+      "navigation": {
+        "next": "list_devices"
+      }
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}

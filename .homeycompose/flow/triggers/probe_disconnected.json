@@ -1,0 +1,29 @@
+{
+  "id": "probe_disconnected",
+  "title": {
+    "en": "Probe disconnected",
+    "sv": "Sond urkopplad"
+  },
+  "hint": {
+    "en": "Fires when a probe is unplugged from the device.",
+    "sv": "Utlöses när en sond kopplas ur."
+  },
+  "tokens": [
+    {
+      "name": "probe",
+      "type": "number",
+      "title": {
+        "en": "Probe number",
+        "sv": "Sondnummer"
+      },
+      "example": 1
+    }
+  ],
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=at02|typhur-wt03"
+    }
+  ]
+}

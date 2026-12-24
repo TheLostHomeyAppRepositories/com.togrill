@@ -1,0 +1,101 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Status",
+    "sv": "Status"
+  },
+  "desc": {
+    "en": "What the probe is doing",
+    "sv": "Vad sonden gör"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "values": [
+    {
+      "id": "standby",
+      "title": {
+        "en": "Standby",
+        "sv": "Vilar"
+      }
+    },
+    {
+      "id": "searching",
+      "title": {
+        "en": "Searching",
+        "sv": "Söker"
+      }
+    },
+    {
+      "id": "charging",
+      "title": {
+        "en": "Charging",
+        "sv": "Laddar"
+      }
+    },
+    {
+      "id": "charged",
+      "title": {
+        "en": "Charged",
+        "sv": "Laddad"
+      }
+    },
+    {
+      "id": "cooking",
+      "title": {
+        "en": "Cooking",
+        "sv": "Tillagar"
+      }
+    },
+    {
+      "id": "ready",
+      "title": {
+        "en": "Ready",
+        "sv": "Klar"
+      }
+    },
+    {
+      "id": "remove",
+      "title": {
+        "en": "Remove from heat",
+        "sv": "Ta från värmen"
+      }
+    },
+    {
+      "id": "resting",
+      "title": {
+        "en": "Resting",
+        "sv": "Vilar efter tillagning"
+      }
+    },
+    {
+      "id": "overheat",
+      "title": {
+        "en": "Too hot",
+        "sv": "För varm"
+      }
+    },
+    {
+      "id": "error",
+      "title": {
+        "en": "Error",
+        "sv": "Fel"
+      }
+    },
+    {
+      "id": "lost",
+      "title": {
+        "en": "No contact",
+        "sv": "Ingen kontakt"
+      }
+    },
+    {
+      "id": "unknown",
+      "title": {
+        "en": "Unknown",
+        "sv": "Okänd"
+      }
+    }
+  ]
+}

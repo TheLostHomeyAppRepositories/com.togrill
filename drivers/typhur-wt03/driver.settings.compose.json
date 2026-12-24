@@ -1,0 +1,47 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "What works in Homey",
+      "sv": "Det här fungerar i Homey"
+    },
+    "children": [
+      {
+        "id": "info_read",
+        "type": "label",
+        "label": {
+          "en": "Homey shows",
+          "sv": "Homey visar"
+        },
+        "value": "-"
+      },
+      {
+        "id": "info_set",
+        "type": "label",
+        "label": {
+          "en": "Set on the base or in the Typhur app",
+          "sv": "Ställs in på basen eller i Typhur-appen"
+        },
+        "value": "-"
+      },
+      {
+        "id": "info_homey",
+        "type": "label",
+        "label": {
+          "en": "Set in Homey, not shown on the base",
+          "sv": "Ställs in i Homey, visas inte på basen"
+        },
+        "value": "-"
+      },
+      {
+        "id": "info_app",
+        "type": "label",
+        "label": {
+          "en": "Typhur app on the phone",
+          "sv": "Typhur-appen i telefonen"
+        },
+        "value": "-"
+      }
+    ]
+  }
+]

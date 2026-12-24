@@ -1,16 +1,15 @@
 'use strict';
 
-const Homey    = require('homey');
-const protocol = require('../../lib/togrill-protocol');
+const ProbeDevice = require('../../lib/probe-device');
+const protocol    = require('../../lib/togrill-protocol');
+
+const { MAX_TIMER_MIN } = ProbeDevice;
 
 const RECONNECT_MS   = 10_000;
 const POLL_MS        = 10_000;   // fallback read-poll interval
 const BATTERY_WARN   = 20;
 const DEFAULT_MIN_C  = 20;
 const DEFAULT_MAX_C  = 100;
-const MAX_TIMER_MIN  = 360;      // 6 hours
-const TIMER_LATE_MS  = 60 * 60_000;  // a timer that ran out while the app was stopped still fires within this time
-const PROBE_DISCONNECT_RESET_MS = 5 * 60_000;  // auto-clear a stuck probe-disconnect alarm after 5 min
 
 const ALARM_TEXTS = {
   'alarm_generic.ambient_high': {
@@ -27,13 +26,14 @@ const ALARM_TEXTS = {
   },
 };
 
-class ToGrillDevice extends Homey.Device {
+class ToGrillDevice extends ProbeDevice {
 
   // ── Lifecycle ────────────────────────────────────────────────────────────
 
   async onInit() {
     this.log(`Device init: "${this.getName()}"`);
 
+    this._initProbeControl();
     this._peripheral      = null;
     this._notifyChar      = null;
     this._writeChar       = null;
@@ -41,26 +41,17 @@ class ToGrillDevice extends Homey.Device {
     this._pollTimer       = null;
     this._deviceStatus    = null;
     this._disconnectedSet = new Set();
-    this._probeDisconnectTimer = null;
-    this._countdowns      = {};     // probe number → handle of its next countdown step
     this._connectErr      = null;
     this._connecting      = false;     // guard against overlapping _connect() attempts
     this._lastRawHex      = null;
     this._lastRawTime     = 0;  // tracks which probe indices are currently disconnected
     this._lastAmbient     = null;  // last grill (ambient) temp, for threshold re-evaluation
     this._prevActive      = new Set();  // probe indices that reported a temp on the previous frame
-    this._probeTargetReached = new Set();  // probe indices currently at/over their target (for edge-triggered flow + alarm)
     this._lastChannels    = [];         // last raw A1 channel temps (null = unplugged)
     this._visSig          = null;       // signature of the currently-shown probe/ambient set
     this._lastBattery     = null;       // last known battery %, preserved across the battery-cap migration
     this._autoSilence     = this.getSetting('auto_silence') === true;  // auto-silence the device buzzer on alarms
 
-    this._trgReachedTarget = this.homey.flow.getDeviceTriggerCard('probe_reached_target');
-    this._trgDisconnected  = this.homey.flow.getDeviceTriggerCard('probe_disconnected');
-    this._trgAmbientCrit   = this.homey.flow.getDeviceTriggerCard('ambient_critical');
-    this._trgGrillLow      = this.homey.flow.getDeviceTriggerCard('grill_temp_low');
-    this._trgBatteryLow    = this.homey.flow.getDeviceTriggerCard('battery_low');
-    this._trgTimerElapsed  = this.homey.flow.getDeviceTriggerCard('probe_timer_elapsed');
 
     // Migration: add capabilities introduced in updates to already-paired
     // devices (new caps only auto-apply to freshly-paired devices otherwise).
@@ -85,7 +76,7 @@ class ToGrillDevice extends Homey.Device {
     }
 
     // Continue countdowns that were running before a restart.
-    for (let n = 1; n <= 4; n++) if (this.getStoreValue(`timer_end_${n}`)) await this._stepTimer(n);
+    await this._resumeTimers(4);
 
     this._startWatchdog();
     await this._connect();
@@ -100,8 +91,7 @@ class ToGrillDevice extends Homey.Device {
   async onDeleted() {
     this._stopWatchdog();
     this._stopPoll();
-    if (this._probeDisconnectTimer) this.homey.clearTimeout(this._probeDisconnectTimer);
-    for (const handle of Object.values(this._countdowns)) this.homey.clearTimeout(handle);
+    this._stopProbeControl();
     if (this._peripheral) {
       await this._peripheral.disconnect().catch(() => {});
       this._peripheral = null;
@@ -111,8 +101,7 @@ class ToGrillDevice extends Homey.Device {
   async onUninit() {
     this._stopWatchdog();
     this._stopPoll();
-    if (this._probeDisconnectTimer) this.homey.clearTimeout(this._probeDisconnectTimer);
-    for (const handle of Object.values(this._countdowns)) this.homey.clearTimeout(handle);
+    this._stopProbeControl();
     if (this._peripheral) {
       await this._peripheral.disconnect().catch(() => {});
       this._peripheral = null;
@@ -621,28 +610,6 @@ class ToGrillDevice extends Homey.Device {
 
   // ── Probe-disconnected alarm ──────────────────────────────────────────────
 
-  // Raise the dashboard alarm and arm a 5-minute auto-reset. The reset stops the
-  // alarm latching forever on an empty/unused probe slot; a genuinely new
-  // disconnect re-raises it (and re-arms the timer). Reconnection clears it
-  // immediately via _clearProbeDisconnected().
-  _raiseProbeDisconnected() {
-    this.setCapabilityValue('alarm_generic.probe_disconnected', true).catch(this.error);
-    if (this._probeDisconnectTimer) this.homey.clearTimeout(this._probeDisconnectTimer);
-    this._probeDisconnectTimer = this.homey.setTimeout(() => {
-      this._probeDisconnectTimer = null;
-      this.log('Probe-disconnect alarm auto-reset after 5 min');
-      this.setCapabilityValue('alarm_generic.probe_disconnected', false).catch(this.error);
-    }, PROBE_DISCONNECT_RESET_MS);
-  }
-
-  _clearProbeDisconnected() {
-    if (this._probeDisconnectTimer) {
-      this.homey.clearTimeout(this._probeDisconnectTimer);
-      this._probeDisconnectTimer = null;
-    }
-    this.setCapabilityValue('alarm_generic.probe_disconnected', false).catch(this.error);
-  }
-
   // ── Packet handlers ───────────────────────────────────────────────────────
 
   _onStatus(p) {
@@ -749,74 +716,6 @@ class ToGrillDevice extends Homey.Device {
     }
   }
 
-  // Compare the grill (ambient) temperature against the user-set Grill Min/Max
-  // and drive the high/low alarms. A threshold of 0 means "disabled". Triggers
-  // fire only on the false→true edge so we don't spam Flows on every ~1 Hz update.
-  _evaluateAmbientAlarms(ambient) {
-    if (ambient === null || ambient === undefined) return;
-    this._lastAmbient = ambient;
-
-    const max = this.getCapabilityValue('togrill_max.ambient') ?? 0;
-    const high = max > 0 && ambient > max;
-    if (this.hasCapability('alarm_generic.ambient_high')) {
-      const prev = this.getCapabilityValue('alarm_generic.ambient_high');
-      this.setCapabilityValue('alarm_generic.ambient_high', high).catch(this.error);
-      if (high && !prev) {
-        this._trgAmbientCrit.trigger(this, { temperature: ambient }, {}).catch(this.error);
-        this._autoSilenceBuzzer();
-      }
-    }
-
-    const min = this.getCapabilityValue('togrill_min.ambient') ?? 0;
-    const low = min > 0 && ambient < min;
-    if (this.hasCapability('alarm_generic.ambient_low')) {
-      const prev = this.getCapabilityValue('alarm_generic.ambient_low');
-      this.setCapabilityValue('alarm_generic.ambient_low', low).catch(this.error);
-      if (low && !prev) {
-        this._trgGrillLow.trigger(this, { temperature: ambient }, {}).catch(this.error);
-        this._autoSilenceBuzzer();
-      }
-    }
-  }
-
-  // Compare an active probe's live temperature against its user-set Target, Min and Max
-  // and drive the per-probe alarm (alarm_generic.probeN). This mirrors the grill
-  // (ambient) alarm evaluation: the device fires its own A5/A8 alarm events too,
-  // but being request/response it doesn't reliably push them, so we evaluate here
-  // on every temperature frame instead of trusting an unsolicited event to arrive.
-  // The alarm reflects the live state (clears when the temp drops back below the
-  // thresholds); the "reached target" Flow fires only on the false→true edge.
-  _evaluateProbeAlarms(i, tempC) {
-    if (tempC === null || tempC === undefined) return;
-    const n   = i + 1;
-    const cap = `alarm_generic.probe${n}`;
-    if (!this.hasCapability(cap)) return;
-
-    // Target/Min/Max of 0 (or unset) means "no threshold", so they don't alarm.
-    const target = this.getCapabilityValue(`target_temperature.probe${n}`) ?? 0;
-    const max    = this.getCapabilityValue(`togrill_max.probe${n}`)    ?? 0;
-    const min    = this.getCapabilityValue(`togrill_min.probe${n}`)    ?? 0;
-
-    const reachedTarget = target > 0 && tempC >= target;
-    const overMax       = max    > 0 && tempC >  max;
-    const underMin      = min    > 0 && tempC <  min;
-    const alarm         = reachedTarget || overMax || underMin;
-
-    const prev = this.getCapabilityValue(cap);
-    if (alarm !== prev) this.setCapabilityValue(cap, alarm).catch(this.error);
-    if (alarm && !prev) this._autoSilenceBuzzer();
-
-    // Edge-triggered "reached target" Flow so it fires once per crossing, not on
-    // every ~1 Hz frame while the probe sits at or above the target.
-    const prevReached = this._probeTargetReached.has(i);
-    if (reachedTarget && !prevReached) {
-      this._probeTargetReached.add(i);
-      this._trgReachedTarget.trigger(this, { probe: n }, {}).catch(this.error);
-    } else if (!reachedTarget) {
-      this._probeTargetReached.delete(i);
-    }
-  }
-
   // Auto-silence: when enabled in settings, send the global buzzer-silence
   // command (A5 05) so the physical device stops beeping. The AT-02 has no
   // persistent mute, so this is re-sent on every alarm edge and on each poll
@@ -918,37 +817,6 @@ class ToGrillDevice extends Homey.Device {
     await this._write(protocol.encodeTarget(probeIdx, tempC));
   }
 
-  // ── Probe timer ───────────────────────────────────────────────────────────
-  // Homey counts down, not the thermometer: the AT-02 accepts a timer but never starts
-  // it. The end time is stored, so a restart or a lost connection doesn't matter.
-
-  async _startTimer(probeIdx, seconds) {
-    if (!Number.isFinite(seconds) || seconds < 0 || seconds > MAX_TIMER_MIN * 60) {
-      throw new Error(`Timer must be 0-${MAX_TIMER_MIN} minutes`);
-    }
-    const n = probeIdx + 1;
-    await this.setStoreValue(`timer_end_${n}`, seconds > 0 ? Date.now() + seconds * 1000 : null);
-    await this._stepTimer(n);
-  }
-
-  // Show the minutes left and plan the next step, or finish the timer.
-  async _stepTimer(n) {
-    this.homey.clearTimeout(this._countdowns[n]);
-    delete this._countdowns[n];
-    const end  = this.getStoreValue(`timer_end_${n}`);
-    const left = end ? end - Date.now() : 0;
-    if (left > 0) {
-      this._countdowns[n] = this.homey.setTimeout(
-        () => this._stepTimer(n).catch(this.error), left % 60_000 || 60_000);
-    } else if (end) {
-      await this.setStoreValue(`timer_end_${n}`, null);
-      if (left > -TIMER_LATE_MS) {
-        this._trgTimerElapsed.trigger(this, { probe: n }, {}).catch(this.error);
-      }
-    }
-    await this._storeProbeValue('togrill_timer', n - 1, Math.max(0, Math.ceil(left / 60_000)));
-  }
-
   async _setMin(probeIdx, minC) {
     const maxC = this.getCapabilityValue(`togrill_max.probe${probeIdx + 1}`) ?? DEFAULT_MAX_C;
     await this._write(protocol.encodeRange(probeIdx, minC, maxC));
@@ -984,13 +852,6 @@ class ToGrillDevice extends Homey.Device {
     await this._write(protocol.encodeRange(probeIdx, minC, maxC));
     await this._storeProbeValue('togrill_min', probeIdx, minC);
     await this._storeProbeValue('togrill_max', probeIdx, maxC);
-  }
-
-  async setTimer(probeIdx, seconds) { return this._startTimer(probeIdx, seconds); }
-
-  async _storeProbeValue(base, probeIdx, value) {
-    const cap = `${base}.probe${probeIdx + 1}`;
-    if (this.hasCapability(cap)) await this.setCapabilityValue(cap, value).catch(this.error);
   }
 
   async setGrillType(probeIdx, grillId) {
