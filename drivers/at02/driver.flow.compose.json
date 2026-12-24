@@ -43,7 +43,7 @@
     {
       "id": "probe_timer_elapsed",
       "title": { "en": "Probe timer elapsed", "sv": "Sondtimer löpte ut" },
-      "hint":  { "en": "Fires when a probe's countdown timer reaches zero on the device.", "sv": "Utlöses när en sonds nedräkningstimer når noll på enheten." },
+      "hint":  { "en": "Fires when a probe's timer has run out in Homey. The thermometer does not beep.", "sv": "Utlöses när en sonds timer har gått ut i Homey. Termometern piper inte." },
       "tokens": [
         { "name": "probe", "type": "number", "title": { "en": "Probe number", "sv": "Sondnummer" }, "example": 1 }
       ]
@@ -80,6 +80,7 @@
     },
     {
       "id": "set_probe_timer",
+      "deprecated": true,
       "title": { "en": "Set probe timer", "sv": "Ange sond-timer" },
       "titleFormatted": {
         "en": "Set timer for [[probe]] to [[seconds]] seconds",
@@ -88,6 +89,19 @@
       "args": [
         { "name": "probe", "type": "autocomplete", "title": { "en": "Probe", "sv": "Sond" } },
         { "name": "seconds", "type": "number", "title": { "en": "Time", "sv": "Tid" }, "min": 0, "max": 7200, "step": 60 }
+      ]
+    },
+    {
+      "id": "set_probe_timer_minutes",
+      "title": { "en": "Set probe timer in minutes", "sv": "Ange sond-timer i minuter" },
+      "titleFormatted": {
+        "en": "Set timer for [[probe]] to [[minutes]] minutes",
+        "sv": "Ange timer för [[probe]] till [[minutes]] minuter"
+      },
+      "hint": { "en": "Up to 360 minutes (6 hours). 0 = no timer.", "sv": "Upp till 360 minuter (6 timmar). 0 = ingen timer." },
+      "args": [
+        { "name": "probe", "type": "autocomplete", "title": { "en": "Probe", "sv": "Sond" } },
+        { "name": "minutes", "type": "number", "title": { "en": "Minutes", "sv": "Minuter" }, "min": 0, "max": 360, "step": 1 }
       ]
     },
     {

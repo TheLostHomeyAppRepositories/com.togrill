@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.togrill",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "compatibility": ">=6.0.0",
   "sdk": 3,
   "platforms": [
@@ -216,8 +216,8 @@
           "sv": "Sondtimer löpte ut"
         },
         "hint": {
-          "en": "Fires when a probe's countdown timer reaches zero on the device.",
-          "sv": "Utlöses när en sonds nedräkningstimer når noll på enheten."
+          "en": "Fires when a probe's timer has run out in Homey. The thermometer does not beep.",
+          "sv": "Utlöses när en sonds timer har gått ut i Homey. Termometern piper inte."
         },
         "tokens": [
           {
@@ -326,6 +326,7 @@
       },
       {
         "id": "set_probe_timer",
+        "deprecated": true,
         "title": {
           "en": "Set probe timer",
           "sv": "Ange sond-timer"
@@ -358,6 +359,47 @@
             "min": 0,
             "max": 7200,
             "step": 60
+          }
+        ]
+      },
+      {
+        "id": "set_probe_timer_minutes",
+        "title": {
+          "en": "Set probe timer in minutes",
+          "sv": "Ange sond-timer i minuter"
+        },
+        "titleFormatted": {
+          "en": "Set timer for [[probe]] to [[minutes]] minutes",
+          "sv": "Ange timer för [[probe]] till [[minutes]] minuter"
+        },
+        "hint": {
+          "en": "Up to 360 minutes (6 hours). 0 = no timer.",
+          "sv": "Upp till 360 minuter (6 timmar). 0 = ingen timer."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=at02"
+          },
+          {
+            "name": "probe",
+            "type": "autocomplete",
+            "title": {
+              "en": "Probe",
+              "sv": "Sond"
+            }
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes",
+              "sv": "Minuter"
+            },
+            "min": 0,
+            "max": 360,
+            "step": 1
           }
         ]
       },
@@ -702,72 +744,133 @@
           "title": {
             "en": "Probe 1",
             "sv": "Sond 1"
-          }
+          },
+          "decimals": 0
         },
         "measure_temperature.probe2": {
           "title": {
             "en": "Probe 2",
             "sv": "Sond 2"
-          }
+          },
+          "decimals": 0
         },
         "measure_temperature.probe3": {
           "title": {
             "en": "Probe 3",
             "sv": "Sond 3"
-          }
+          },
+          "decimals": 0
         },
         "measure_temperature.probe4": {
           "title": {
             "en": "Probe 4",
             "sv": "Sond 4"
-          }
+          },
+          "decimals": 0
         },
         "measure_temperature.ambient": {
           "title": {
             "en": "Grill Temp",
             "sv": "Grilltemperatur"
-          }
+          },
+          "decimals": 0
         },
         "alarm_generic.probe1": {
           "title": {
             "en": "Probe 1 Alarm",
             "sv": "Sond 1-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 1 alarm",
+            "sv": "Larm för sond 1"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 1 alarm over",
+            "sv": "Larmet för sond 1 är över"
           }
         },
         "alarm_generic.probe2": {
           "title": {
             "en": "Probe 2 Alarm",
             "sv": "Sond 2-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 2 alarm",
+            "sv": "Larm för sond 2"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 2 alarm over",
+            "sv": "Larmet för sond 2 är över"
           }
         },
         "alarm_generic.probe3": {
           "title": {
             "en": "Probe 3 Alarm",
             "sv": "Sond 3-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 3 alarm",
+            "sv": "Larm för sond 3"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 3 alarm over",
+            "sv": "Larmet för sond 3 är över"
           }
         },
         "alarm_generic.probe4": {
           "title": {
             "en": "Probe 4 Alarm",
             "sv": "Sond 4-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 4 alarm",
+            "sv": "Larm för sond 4"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 4 alarm over",
+            "sv": "Larmet för sond 4 är över"
           }
         },
         "alarm_generic.ambient_high": {
           "title": {
             "en": "High Grill Temp",
             "sv": "Hög grilltemperatur"
+          },
+          "insightsTitleTrue": {
+            "en": "The grill is too hot",
+            "sv": "Grillen är för varm"
+          },
+          "insightsTitleFalse": {
+            "en": "The grill is no longer too hot",
+            "sv": "Grillen är inte längre för varm"
           }
         },
         "alarm_generic.ambient_low": {
           "title": {
             "en": "Low Grill Temp",
             "sv": "Låg grilltemperatur"
+          },
+          "insightsTitleTrue": {
+            "en": "The grill is too cold",
+            "sv": "Grillen är för kall"
+          },
+          "insightsTitleFalse": {
+            "en": "The grill is no longer too cold",
+            "sv": "Grillen är inte längre för kall"
           }
         },
         "alarm_generic.probe_disconnected": {
           "title": {
             "en": "Probe Disconnected",
             "sv": "Sond urkopplad"
+          },
+          "insightsTitleTrue": {
+            "en": "A probe was disconnected",
+            "sv": "En sond kopplades ur"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe disconnected alarm is over",
+            "sv": "Larmet om urkopplad sond är över"
           }
         },
         "target_temperature.probe1": {
@@ -776,7 +879,7 @@
             "sv": "Mål – Sond 1"
           },
           "min": 0,
-          "max": 120,
+          "max": 300,
           "step": 1,
           "units": "°C",
           "decimals": 0,
@@ -788,7 +891,7 @@
             "sv": "Mål – Sond 2"
           },
           "min": 0,
-          "max": 120,
+          "max": 300,
           "step": 1,
           "units": "°C",
           "decimals": 0,
@@ -800,7 +903,7 @@
             "sv": "Mål – Sond 3"
           },
           "min": 0,
-          "max": 120,
+          "max": 300,
           "step": 1,
           "units": "°C",
           "decimals": 0,
@@ -812,7 +915,7 @@
             "sv": "Mål – Sond 4"
           },
           "min": 0,
-          "max": 120,
+          "max": 300,
           "step": 1,
           "units": "°C",
           "decimals": 0,
@@ -870,25 +973,41 @@
           "title": {
             "en": "Timer – Probe 1",
             "sv": "Timer – Sond 1"
-          }
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
         },
         "togrill_timer.probe2": {
           "title": {
             "en": "Timer – Probe 2",
             "sv": "Timer – Sond 2"
-          }
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
         },
         "togrill_timer.probe3": {
           "title": {
             "en": "Timer – Probe 3",
             "sv": "Timer – Sond 3"
-          }
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
         },
         "togrill_timer.probe4": {
           "title": {
             "en": "Timer – Probe 4",
             "sv": "Timer – Sond 4"
-          }
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
         },
         "togrill_grill_type.probe1": {
           "title": {
@@ -1185,7 +1304,7 @@
       "setable": true,
       "uiComponent": "slider",
       "min": 0,
-      "max": 120,
+      "max": 300,
       "step": 1,
       "units": "°C",
       "insights": false
@@ -1204,7 +1323,7 @@
       "setable": true,
       "uiComponent": "slider",
       "min": 0,
-      "max": 120,
+      "max": 300,
       "step": 1,
       "units": "°C",
       "insights": false
@@ -1312,16 +1431,16 @@
         "sv": "Sond-timer"
       },
       "desc": {
-        "en": "Countdown timer for this probe (seconds)",
-        "sv": "Nedräkningstimer för denna sond (sekunder)"
+        "en": "Countdown timer for this probe (minutes)",
+        "sv": "Nedräkningstimer för denna sond (minuter)"
       },
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
       "min": 0,
-      "max": 7200,
-      "step": 60,
-      "units": "s",
+      "max": 360,
+      "step": 1,
+      "units": "min",
       "insights": false
     }
   }

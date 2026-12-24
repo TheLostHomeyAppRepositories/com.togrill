@@ -30,6 +30,13 @@ class ToGrillDriver extends Homey.Driver {
       await device.setTimer(Number(probe.id) - 1, seconds);
     });
 
+    const setTimerMinutes = this.homey.flow.getActionCard('set_probe_timer_minutes');
+    setTimerMinutes.registerArgumentAutocompleteListener('probe', probeAutocomplete());
+    setTimerMinutes.registerRunListener(async ({ device, probe, minutes }) => {
+      this.log(`[flow] set_probe_timer_minutes → ${device.getName()} probe=${probe.id} minutes=${minutes}`);
+      await device.setTimer(Number(probe.id) - 1, minutes * 60);
+    });
+
     const setRange = this.homey.flow.getActionCard('set_probe_range');
     setRange.registerArgumentAutocompleteListener('probe', probeAutocomplete());
     setRange.registerRunListener(async ({ device, probe, min_temp, max_temp }) => {

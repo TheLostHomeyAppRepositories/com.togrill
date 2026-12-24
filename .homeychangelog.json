@@ -1,4 +1,8 @@
 {
+  "1.7.0": {
+    "en": "The probe timer now counts down in Homey, is set in minutes up to 6 hours and shows the time left. Use the Flow trigger to get an alert when it runs out. Target, min and max for the probes can be set up to 300 °C. A target, min or max set by a Flow now also shows on the device and is used by the alarms. Measured temperatures are shown in whole degrees. The probe alarm no longer flickers when Min is set, and the log says which alarm it was. Existing Flows keep working.",
+    "sv": "Sondens timer räknar nu ner i Homey, ställs in i minuter upp till 6 timmar och visar tiden som är kvar. Använd Flow-utlösaren för att få veta när den går ut. Mål, min och max för sonderna kan ställas in upp till 300 °C. Mål, min och max som sätts av ett Flow visas nu även på enheten och används av larmen. Uppmätta temperaturer visas i hela grader. Sondens larm blinkar inte längre när Min är satt, och loggen visar vilket larm det var. Befintliga Flows fungerar som förut."
+  },
   "1.6.3": {
     "en": "The app now has a Swedish description in the App Store, and the app page links to the full manual.",
     "sv": "Appen har nu en svensk beskrivning i App Store, och appsidan länkar till den fullständiga manualen."

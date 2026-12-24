@@ -30,14 +30,14 @@ device has the ambient (clip) sensor.
 | **Target** | One "done" temperature. | the probe **reaches** it (`temp ≥ Target`). |
 | **Max** | Upper limit. | the probe goes **over** Max (`temp > Max`). |
 | **Min** | Lower limit. | the probe drops **below** Min (`temp < Min`). |
-| **Timer** | Countdown on the device. | the timer reaches zero. |
+| **Timer** | Countdown in Homey, 0–360 minutes (6 hours). Shows the minutes left. The thermometer does not beep; use the Flow trigger **Probe timer elapsed**. | the timer reaches zero. |
 | **Grill type** | Meat preset (beef, pork, fish, smoke…). | — |
 | **Taste** | Doneness (rare → well done). | — |
-| **Probe N Alarm** | — | lit while over Target/Max; clears when the temp drops back. |
+| **Probe N Alarm** | — | lit while over Target/Max or under Min; clears when the temp is back in range. |
 
 **Target vs Min/Max:** Target is a single point ("tell me when it's done"); Min/Max is a
 window ("tell me if it goes outside"). For a simple "alarm when done", set only **Target**
-and leave Min/Max at **0** (0 = disabled). The probe range is **0–120 °C**.
+and leave Min/Max at **0** (0 = disabled). The probe range is **0–300 °C**.
 
 ### Grill (ambient) controls
 
@@ -94,14 +94,14 @@ omgivningssensorn (clip).
 | **Mål** | *En* måltemperatur ("klart vid"). | sonden **når** målet (`temp ≥ Mål`). |
 | **Max** | En övre gräns. | sonden går **över** Max (`temp > Max`). |
 | **Min** | En undre gräns. | sonden faller **under** Min (`temp < Min`). |
-| **Timer** | Nedräkning på enheten. | timern når noll. |
+| **Timer** | Nedräkning i Homey, 0–360 minuter (6 timmar). Visar hur många minuter som är kvar. Termometern piper inte; använd Flow-utlösaren **Sondtimer löpte ut**. | timern når noll. |
 | **Grilltyp** | Förinställning för köttet (nöt, fläsk, fisk, rök…). | — |
 | **Stekgrad** | Stekgrad (blodig → genomstekt). | — |
-| **Sond N-larm** | — | tänds när sonden är över Mål/Max; släcks när temperaturen faller tillbaka. |
+| **Sond N-larm** | — | tänds när sonden är över Mål/Max eller under Min; släcks när temperaturen är tillbaka inom gränserna. |
 
 **Mål vs Min/Max:** Mål är en punkt ("säg till när det är klart"); Min/Max är ett fönster
 ("säg till om det åker utanför"). Vill du bara ha "larma när klart", sätt enbart **Mål** och
-lämna Min/Max på **0** (0 = avstängt). Sondintervallet är **0–120 °C**.
+lämna Min/Max på **0** (0 = avstängt). Sondintervallet är **0–300 °C**.
 
 ### Grill-/omgivningsreglage
 
