@@ -4,7 +4,10 @@
     "list_devices": {
       "title":      "Select your ToGrill",
       "loading":    "Scanning for ToGrill devices…",
-      "no_devices": "No ToGrill found. Make sure the thermometer is powered on and in range."
+      "no_devices": "No ToGrill found. Make sure the thermometer is powered on and in range.",
+      "connect":    "Connect",
+      "add_failed": "Could not add the thermometer:",
+      "scan_failed": "The search failed:"
     }
   },
   "settings": {

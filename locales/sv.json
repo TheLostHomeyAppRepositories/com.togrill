@@ -4,7 +4,10 @@
     "list_devices": {
       "title":      "Välj din ToGrill",
       "loading":    "Söker efter ToGrill-enheter…",
-      "no_devices": "Ingen ToGrill hittades. Kontrollera att termometern är påslagen och inom räckhåll."
+      "no_devices": "Ingen ToGrill hittades. Kontrollera att termometern är påslagen och inom räckhåll.",
+      "connect":    "Anslut",
+      "add_failed": "Termometern kunde inte läggas till:",
+      "scan_failed": "Sökningen misslyckades:"
     }
   },
   "settings": {

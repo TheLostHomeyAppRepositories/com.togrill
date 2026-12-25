@@ -49,7 +49,7 @@ N is 1-4. The probe index in packets is N - 1.
 | store `scales_v151` | boolean | migration v1.5.1 | migration not run |
 | store `migrated_v170` | boolean | **new**, migration v1.7.0 | migration not run |
 
-Packets (big-endian, temperature x 10):
+Packets (big-endian, temperature x 10, the top bit is the sign; FFFF, 8000, EFFF and F000 mean no temperature):
 
 - Target `[A3, idx, 01, t_hi, t_lo, 00, 00]`
 - Range `[A3, idx, 00, min_hi, min_lo, max_hi, max_lo]`
