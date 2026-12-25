@@ -569,7 +569,8 @@ class ToGrillDevice extends ProbeDevice {
 
   _startPoll() {
     this._stopPoll();
-    let tick = 0;
+    let tick   = 0;
+    let failed = 0;  // refused requests in a row
     this._lastHeard = Date.now();
     this._pollTimer = this.homey.setInterval(async () => {
       if (!this._peripheral || !this._writeChar) return;
@@ -586,8 +587,10 @@ class ToGrillDevice extends ProbeDevice {
         // quiet the device's periodic re-rings (every alarm_interval minutes).
         if (this._autoSilence && this._anyAlarmActive()) await this._autoSilenceBuzzer();
         tick++;
+        failed = 0;
       } catch (e) {
         this.log(`POLL request failed: ${this._reason(e)}`);
+        if (++failed === 2 && this._peripheral) this._dropLink();
       }
     }, POLL_MS);
   }
@@ -793,9 +796,8 @@ class ToGrillDevice extends ProbeDevice {
     // (see _onTemperatures), which clears the alarm.
     switch (p.message) {
       case 'probe_disconnected':
-        this._disconnectedSet.add(p.probe);
-        this._raiseProbeDisconnected();
-        this._trgDisconnected.trigger(this, this._probeTokens(p.probe + 1), {}).catch(this.error);
+        // The temperatures come every second and show which probe is gone, see _onTemperatures.
+        // Not used here: this event counts the probes from 1, the temperatures from 0.
         this._autoSilenceBuzzer();
         break;
       case 'above_max':

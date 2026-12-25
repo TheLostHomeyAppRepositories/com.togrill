@@ -134,3 +134,53 @@ test('ToGrill AT-02: no contact is shown after two failed attempts, not as an ol
   await device._connect(); assert.equal(shown.length, 2);
   await device._connect(); assert.deepEqual(shown, [lost, 'ok', lost]);
 });
+
+// Seen live 2026-12-25: "Peripheral Not Found" on every request, without a disconnect.
+test('ToGrill AT-02: a link that refuses requests is dropped after two in a row, not after one', async ctx => {
+  ctx.mock.timers.enable({ apis: ['setInterval', 'Date'], now: 1e12 });
+  const { device } = at02();
+  Object.assign(device.homey, { setInterval, clearInterval });
+  let dropped = 0; let works = true;
+  device._peripheral = { disconnect: async () => { dropped++; } };
+  device._writeChar = { write: async () => { if (!works) throw new Error('Peripheral Not Found'); } };
+  device._startPoll();
+  const poll = async () => { ctx.mock.timers.tick(10_000); for (let j = 0; j < 20; j++) await Promise.resolve(); };
+  for (const ok of [true, false, true, false]) { works = ok; await poll(); }
+  assert.equal(dropped, 0);
+  await poll();
+  assert.equal(dropped, 1);
+  assert.equal(device._peripheral, null);
+  device._stopPoll();
+});
+
+// Seen live 2026-12-25: the probe was back with a temperature, but the alarm stayed on.
+test('ToGrill AT-02: the disconnected alarm ends when the probe is back, whatever probe number the thermometer names', async () => {
+  for (const named of [0, 1, 0xFF]) {
+    const event = [0xA5, named, 0x06];
+    for (const order of ['before', 'after', 'both']) {  // than the temperatures
+      const t = at02(); await t.read(40); await many();
+      const alarm = () => t.device.values['alarm_generic.probe_disconnected'];
+      if (order !== 'after') await t.packet(event);
+      await t.lost(); await many();
+      if (order !== 'before') await t.packet(event);
+      assert.equal(alarm(), true, `${named} ${order}`);
+      assert.deepEqual(t.device.fired.filter(f => f.id === 'probe_disconnected').map(f => f.probe), [1], `${named} ${order}`);
+      await t.read(41); await many();
+      assert.equal(alarm(), false, `${named} ${order}`);
+      t.device._stopProbeControl();
+    }
+  }
+});
+
+// The AT-02 counts its probes from 1 in this event: it said 1 when probe 1 was pulled out.
+test('ToGrill AT-02: with two probes, only the one that was pulled out is reported', async () => {
+  const t = at02();
+  const frame = one => t.packet([0xA1, ...one, 0, 200, ...Array(8).fill(0xFF), 0, 200]);
+  await frame([1, 144]); await many();
+  await t.packet([0xA5, 1, 0x06]); await many();
+  await frame([0xFF, 0xFF]); await many();
+  assert.deepEqual(t.device.fired.filter(f => f.id === 'probe_disconnected').map(f => f.probe), [1]);
+  await frame([1, 144]); await many();
+  assert.equal(t.device.values['alarm_generic.probe_disconnected'], false);
+  t.device._stopProbeControl();
+});
