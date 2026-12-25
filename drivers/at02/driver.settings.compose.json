@@ -1,5 +1,54 @@
 [
   {
+    "type": "group",
+    "label": {
+      "en": "Probe names",
+      "sv": "Namn på sonderna"
+    },
+    "children": [
+      {
+        "id": "name_1",
+        "type": "text",
+        "label": {
+          "en": "Name of probe 1",
+          "sv": "Namn på sond 1"
+        },
+        "value": "",
+        "hint": {
+          "en": "Shown on the device and in Flows. Leave empty for Probe 1, Probe 2 and so on.",
+          "sv": "Visas på enheten och i Flows. Lämna tomt för Sond 1, Sond 2 och så vidare."
+        }
+      },
+      {
+        "id": "name_2",
+        "type": "text",
+        "label": {
+          "en": "Name of probe 2",
+          "sv": "Namn på sond 2"
+        },
+        "value": ""
+      },
+      {
+        "id": "name_3",
+        "type": "text",
+        "label": {
+          "en": "Name of probe 3",
+          "sv": "Namn på sond 3"
+        },
+        "value": ""
+      },
+      {
+        "id": "name_4",
+        "type": "text",
+        "label": {
+          "en": "Name of probe 4",
+          "sv": "Namn på sond 4"
+        },
+        "value": ""
+      }
+    ]
+  },
+  {
     "id": "ble_uuid",
     "type": "label",
     "label": { "en": "BLE Peripheral UUID", "sv": "BLE-periferi-UUID" },

@@ -2,18 +2,18 @@
 
 const Homey = require('homey');
 
-class ToGrillApp extends Homey.App {
+class YabbaApp extends Homey.App {
 
   async onInit() {
-    this.log('ToGrill app started');
+    this.log('YABBA started');
     this.log(`Platform: ${this.homey.platform}`);
     this.log(`Homey:    ${this.homey.version}`);
   }
 
   async onUninit() {
-    this.log('ToGrill app stopped');
+    this.log('YABBA stopped');
   }
 
 }
 
-module.exports = ToGrillApp;
+module.exports = YabbaApp;

@@ -1,5 +1,15 @@
-Connect your ToGrill AT-02 BBQ thermometer straight to Homey Pro over Bluetooth LE — no hub, no cloud, and no companion app. Live temperatures for every meat probe and the grill's ambient sensor appear right on your Homey dashboard.
+# YABBA BBQ Thermometer
 
-Set a target temperature per probe and let Homey Flows alert you the moment it's reached, warn you if a probe disconnects, or sound the alarm if the grill runs too hot. Battery level is monitored so you're never caught out mid-cook, and everything runs locally over Bluetooth.
+**Yet Another Bluetooth Barbecue App** for Homey Pro. It connects these thermometers straight to Homey over Bluetooth LE, with no bridge and no cloud account:
 
-**📖 [Full manual — every setting explained (EN/SV)](docs/MANUAL.md)** — including the difference between Target and Min/Max, grill alarms, and Flow cards.
+| | ToGrill AT-02 | Typhur Sync Dual (WT03) |
+|---|---|---|
+| Probes | up to 4 | 2 |
+| Grill temperature | clip sensor | measured by each probe |
+| Target | set in Homey | read from the base |
+| Min, max, timer and alarms in Homey | yes | yes |
+| Extra | grill type, taste | status, time left, battery per probe |
+
+**📖 [Full manual (EN/SV)](docs/MANUAL.md)**: every setting, alarm and Flow card.
+
+The app was called *ToGrill BBQ Thermometer* up to version 1.6.3. The app ID is still `com.togrill`, so paired devices and Flows keep working.

@@ -1,4 +1,5 @@
 {
+  "probe_name": "Probe __n__",
   "pair": {
     "list_devices": {
       "title":      "Select your ToGrill",

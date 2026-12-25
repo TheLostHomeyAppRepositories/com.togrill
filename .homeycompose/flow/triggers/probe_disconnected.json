@@ -17,6 +17,15 @@
         "sv": "Sondnummer"
       },
       "example": 1
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "title": {
+        "en": "Probe name",
+        "sv": "Sondnamn"
+      },
+      "example": "Salmon"
     }
   ],
   "args": [

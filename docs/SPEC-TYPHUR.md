@@ -44,6 +44,7 @@ N is 1 (dark probe) or 2 (bright probe).
 | `togrill_timer.probeN`, store `timer_end_N` | as on the AT-02 | set by the user, app | 0 = no timer |
 | `alarm_generic.probeN`, `.ambient_high`, `.ambient_low`, `.probe_disconnected` | boolean | app; a probe in the charger never alarms, `lost` = disconnected | false |
 | store `peripheralUuid` | string | pairing | pair again |
+| setting `name_N` | text, see `SPEC.md` section 7 | user | "Probe N" |
 | store `userId` | string of 18 digits | random, or named by the base | pair again |
 
 `userId` can be the owner's Typhur account ID. It is never logged, shown or put in an error text.
@@ -105,8 +106,8 @@ is known that sends a target to the base.
 
 Flow cards, for this driver only:
 
-- Trigger `typhur_state_changed`: tokens `probe` (number) and `state` (string).
-- Trigger `typhur_remove_from_heat`: token `probe`. Fires when the state becomes `remove`.
+- Trigger `typhur_state_changed`: tokens `probe` (number), `name` (string) and `state` (string).
+- Trigger `typhur_remove_from_heat`: tokens `probe` and `name`. Fires when the state becomes `remove`.
 
 ## 5. What must stay true after every change
 
@@ -150,6 +151,10 @@ the update.
 
 Athom's guidelines say the app name should in most cases be the brand name. An app called "ToGrill BBQ Thermometer"
 that also supports Typhur may be questioned. Prepare a reply; the fallback is a separate app or a neutral name.
+
+Decided by the owner 2026-12-25: the neutral name **YABBA BBQ Thermometer** / **YABBA BBQ-termometer** (Yet Another
+Bluetooth Barbecue App). App ID, capability IDs and device names are unchanged. Reply to Athom if asked (guideline 2.1.3):
+one concept, barbecue thermometers over Bluetooth, with the same alarms and Flow cards for every model.
 
 ### Out of scope
 

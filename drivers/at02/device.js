@@ -283,6 +283,12 @@ class ToGrillDevice extends ProbeDevice {
     return null;
   }
 
+  _fullOptions(cap) {
+    const n = Number(cap.slice(-1));
+    const { title } = this._probeCaps(n).find(c => c.cap === cap);
+    return { title, ...this._capOpts(cap) };
+  }
+
   // v1.5.1: tightened the temperature slider ranges (probe 0–120, grill 0–280).
   // Existing capability instances keep their old options until we set them again.
   async _migrateScales_v151() {
@@ -376,7 +382,7 @@ class ToGrillDevice extends ProbeDevice {
       try {
         await this.addCapability(cap);
         const opts = { ...(title ? { title } : {}), ...(this._capOpts(cap) || {}) };
-        if (Object.keys(opts).length) await this.setCapabilityOptions(cap, opts);
+        if (Object.keys(opts).length) await this.setCapabilityOptions(cap, this._named(cap, opts));
         this._registerListenerFor(cap);
       } catch (e) { this.error(`addCapability ${cap} failed: ${e.message}`); }
     } else if (!want && has) {
@@ -621,6 +627,7 @@ class ToGrillDevice extends ProbeDevice {
     // force the next temperature frame to re-evaluate visibility.
     if (probeCountChanged) this._visSig = null;
     this._lastBattery = p.battery;
+    const prevBattery = this.getCapabilityValue('measure_battery');
     this.setCapabilityValue('measure_battery', p.battery).catch(this.error);
     this.setSettings({
       firmware_version: p.version,
@@ -628,7 +635,8 @@ class ToGrillDevice extends ProbeDevice {
       ...(p.alarmInterval != null ? { alarm_interval: p.alarmInterval } : {}),
     }).catch(() => {});
 
-    if (p.battery < BATTERY_WARN) {
+    // Once per drop below the limit, not at every status.
+    if (p.battery < BATTERY_WARN && (prevBattery === null || prevBattery >= BATTERY_WARN)) {
       this._trgBatteryLow
         .trigger(this, { battery_level: p.battery }, {})
         .catch(this.error);
@@ -677,7 +685,7 @@ class ToGrillDevice extends ProbeDevice {
         if (!this._disconnectedSet.has(i)) {
           this._disconnectedSet.add(i);
           this._raiseProbeDisconnected();
-          this._trgDisconnected.trigger(this, { probe: i + 1 }, {}).catch(this.error);
+          this._trgDisconnected.trigger(this, this._probeTokens(i + 1), {}).catch(this.error);
         }
       } else if (isActive && this._disconnectedSet.has(i)) {
         this._disconnectedSet.delete(i);
@@ -746,7 +754,7 @@ class ToGrillDevice extends ProbeDevice {
       case 'probe_disconnected':
         this._disconnectedSet.add(p.probe);
         this._raiseProbeDisconnected();
-        this._trgDisconnected.trigger(this, { probe: p.probe + 1 }, {}).catch(this.error);
+        this._trgDisconnected.trigger(this, this._probeTokens(p.probe + 1), {}).catch(this.error);
         this._autoSilenceBuzzer();
         break;
       case 'above_max':
@@ -777,9 +785,10 @@ class ToGrillDevice extends ProbeDevice {
 
     if (p.alarmType === 1) {
       this._evaluateProbeAlarms(p.probe, this._lastChannels[p.probe]);
-      this._trgReachedTarget
-        .trigger(this, { probe: p.probe + 1 }, {})
-        .catch(this.error);
+      // With a target in Homey the line above has already fired the Flow trigger.
+      if (!this._targetOf(p.probe + 1)) {
+        this._trgReachedTarget.trigger(this, this._probeTokens(p.probe + 1), {}).catch(this.error);
+      }
       this._autoSilenceBuzzer();
     }
   }
@@ -870,7 +879,7 @@ class ToGrillDevice extends ProbeDevice {
     const out = [];
     for (let i = 1; i <= 4; i++) {
       const t = this.getCapabilityValue(`measure_temperature.probe${i}`);
-      if (t !== null && t !== undefined) out.push({ id: String(i), name: `Probe ${i}` });
+      if (t !== null && t !== undefined) out.push({ id: String(i), name: this._probeName(i) });
     }
     if (includeAmbient) {
       const a = this.getCapabilityValue('measure_temperature.ambient');
@@ -898,6 +907,7 @@ class ToGrillDevice extends ProbeDevice {
         throw new Error(this.homey.__('errors.not_connected') || 'Device not connected');
       }
     }
+    await super.onSettings({ newSettings, changedKeys });
   }
 
 }

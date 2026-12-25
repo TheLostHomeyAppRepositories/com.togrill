@@ -1,7 +1,7 @@
 {
   "name": "com.togrill",
   "version": "1.8.0",
-  "description": "ToGrill BBQ Thermometer for Homey Pro",
+  "description": "YABBA BBQ Thermometer for Homey Pro",
   "main": "app.js",
   "author": "Peter Persson (Mr-V34) <info@v34.com>",
   "license": "MIT",

@@ -1,6 +1,7 @@
-# ToGrill BBQ Thermometer — Manual
+# YABBA BBQ Thermometer — Manual
 
-A short guide to the Homey app for the **ToGrill AT-02** and the **Typhur Sync Dual**.
+**YABBA** = Yet Another Bluetooth Barbecue App. A short guide to the Homey app for the **ToGrill AT-02** and the
+**Typhur Sync Dual**.
 
 🇬🇧 [English](#english) · 🇸🇪 [Svenska](#svenska)
 
@@ -10,29 +11,30 @@ A short guide to the Homey app for the **ToGrill AT-02** and the **Typhur Sync D
 
 ### How it works
 
-The app talks to your AT-02 directly over **Bluetooth LE** — no bridge, no cloud, no phone
-app. Homey polls the device for fresh readings and evaluates everything locally. A probe's
-controls appear only while that probe is plugged in; the grill block appears only if your
-device has the ambient (clip) sensor.
+The app talks to the thermometer directly over **Bluetooth LE**, with no bridge and no cloud. Alarms, limits and the timer
+work the same way on both models.
 
-### Readings
+| | ToGrill AT-02 | Typhur Sync Dual |
+|---|---|---|
+| **Probes** | up to 4, shown only while plugged in | 2, wireless |
+| **Grill temperature** | the ambient (clip) sensor, if fitted | measured by each probe |
+| **Target** | set in Homey | set on the base or in the Typhur app, read by Homey |
+| **Min, max, timer** | set in Homey | set in Homey, named *Homey alarm* and *Homey timer* |
+| **Temperatures shown in** | whole degrees | one decimal |
+| **Only on this model** | grill type, taste, auto-silence | status, time left, battery per probe |
 
-| Reading | Shows |
-|---|---|
-| **Temperature – Probe 1…4** | Live probe temperature (only while connected). |
-| **Grill temperature** | The ambient (clip) sensor, if fitted. |
-| **Battery** | AT-02 battery level, in %. |
+More about the Typhur is in [its own section](#typhur-sync-dual).
 
 ### Per-probe controls
 
 | Control | Sets | Alarm fires when |
 |---|---|---|
-| **Target** | One "done" temperature. | the probe **reaches** it (`temp ≥ Target`). |
+| **Target** (AT-02) | One "done" temperature. | the probe **reaches** it (`temp ≥ Target`). |
 | **Max** | Upper limit. | the probe goes **over** Max (`temp > Max`). |
 | **Min** | Lower limit. | the probe drops **below** Min (`temp < Min`). |
 | **Timer** | Countdown in Homey, 0–360 minutes (6 hours). Shows the minutes left. The thermometer does not beep; use the Flow trigger **Probe timer elapsed**. | the timer reaches zero. |
-| **Grill type** | Meat preset (beef, pork, fish, smoke…). | — |
-| **Taste** | Doneness (rare → well done). | — |
+| **Grill type** (AT-02) | Meat preset (beef, pork, fish, smoke…). | — |
+| **Taste** (AT-02) | Doneness (rare → well done). | — |
 | **Probe N Alarm** | — | lit while over Target/Max or under Min; clears when the temp is back in range. |
 
 **Target vs Min/Max:** Target is a single point ("tell me when it's done"); Min/Max is a
@@ -41,7 +43,7 @@ and leave Min/Max at **0** (0 = disabled). The probe range is **0–300 °C**.
 
 ### Grill (ambient) controls
 
-If your device has the clip sensor you also get **Grill Min** (warn when too cold, e.g. the
+On the Typhur, and on an AT-02 with the clip sensor, you also get **Grill Min** (warn when too cold, e.g. the
 fire is dying), **Grill Max** (warn when too hot), and the **High / Low Grill Temp** alarms
 they drive. 0 = off. The grill range is **0–280 °C**.
 
@@ -50,7 +52,14 @@ they drive. 0 = off. The grill range is **0–280 °C**.
 - **Probe Disconnected** — a reporting probe suddenly stopped (pulled out mid-cook).
   Auto-resets after 5 minutes.
 
-### Device settings (gear icon)
+### Probe names and Climate (device settings, gear icon)
+
+- **Name of probe 1, 2…** Shown instead of "Probe 1" on the device, and as the tag **Probe name** in Flows. Leave it
+  empty for the standard name. Names set in the Typhur app cannot be read by Homey.
+- **Climate:** Homey counts the thermometer as a room temperature. To avoid that, exclude the device from Climate in its
+  advanced settings. The app cannot do this for you.
+
+### Device settings on the AT-02 (gear icon)
 
 | Setting | What it does |
 |---|---|
@@ -70,8 +79,7 @@ Probe pickers in Flows list only the probes connected right now.
 
 ### Typhur Sync Dual
 
-The app also reads a **Typhur Sync Dual (WT03)** over Bluetooth. It works like the AT-02: the same alarms, limits
-and timer per probe, and the same Flow cards. These are different:
+This is special for the **Typhur Sync Dual (WT03)**:
 
 - **Target and cook** are set on the base or in the Typhur app, not from Homey. Homey reads the target and uses it for
   the alarm and in Flows.
@@ -91,29 +99,30 @@ and timer per probe, and the same Flow cards. These are different:
 
 ### Så fungerar appen
 
-Appen pratar med din AT-02 direkt via **Bluetooth LE** — ingen bro, inget moln, ingen
-mobilapp. Homey hämtar nya värden från enheten och utvärderar allt lokalt. En sonds reglage
-visas bara när sonden är inkopplad; grillblocket visas bara om din enhet har
-omgivningssensorn (clip).
+Appen pratar med termometern direkt via **Bluetooth LE**, utan brygga och utan moln. Larm, gränser och timer fungerar
+likadant på båda modellerna.
 
-### Avläsningar
+| | ToGrill AT-02 | Typhur Sync Dual |
+|---|---|---|
+| **Sonder** | upp till 4, visas bara när de är inkopplade | 2, trådlösa |
+| **Grilltemperatur** | omgivningssensorn (clip), om den finns | mäts av varje sond |
+| **Mål** | ställs in i Homey | ställs in på basen eller i Typhur-appen, läses av Homey |
+| **Min, max, timer** | ställs in i Homey | ställs in i Homey, heter *Homey-larm* och *Homey-timer* |
+| **Temperaturer visas i** | hela grader | en decimal |
+| **Finns bara här** | grilltyp, stekgrad, auto-tysta summer | status, tid kvar, batteri per sond |
 
-| Avläsning | Vad den visar |
-|---|---|
-| **Temperatur – Sond 1…4** | Sondens livetemperatur (bara när den är inkopplad). |
-| **Grilltemperatur** | Omgivningssensorn (clip), om din enhet har en. |
-| **Batteri** | Batterinivå på AT-02, i %. |
+Mer om Typhur finns i [ett eget avsnitt](#typhur-sync-dual-1).
 
 ### Reglage per sond
 
 | Reglage | Ställer in | Larmet utlöses när |
 |---|---|---|
-| **Mål** | *En* måltemperatur ("klart vid"). | sonden **når** målet (`temp ≥ Mål`). |
+| **Mål** (AT-02) | *En* måltemperatur ("klart vid"). | sonden **når** målet (`temp ≥ Mål`). |
 | **Max** | En övre gräns. | sonden går **över** Max (`temp > Max`). |
 | **Min** | En undre gräns. | sonden faller **under** Min (`temp < Min`). |
 | **Timer** | Nedräkning i Homey, 0–360 minuter (6 timmar). Visar hur många minuter som är kvar. Termometern piper inte; använd Flow-utlösaren **Sondtimer löpte ut**. | timern når noll. |
-| **Grilltyp** | Förinställning för köttet (nöt, fläsk, fisk, rök…). | — |
-| **Stekgrad** | Stekgrad (blodig → genomstekt). | — |
+| **Grilltyp** (AT-02) | Förinställning för köttet (nöt, fläsk, fisk, rök…). | — |
+| **Stekgrad** (AT-02) | Stekgrad (blodig → genomstekt). | — |
 | **Sond N-larm** | — | tänds när sonden är över Mål/Max eller under Min; släcks när temperaturen är tillbaka inom gränserna. |
 
 **Mål vs Min/Max:** Mål är en punkt ("säg till när det är klart"); Min/Max är ett fönster
@@ -122,7 +131,7 @@ lämna Min/Max på **0** (0 = avstängt). Sondintervallet är **0–300 °C**.
 
 ### Grill-/omgivningsreglage
 
-Har din enhet clip-sensorn får du även **Grill min** (varna när det blir för kallt, t.ex.
+På Typhur, och på en AT-02 med clip-sensorn, får du även **Grill min** (varna när det blir för kallt, t.ex.
 elden håller på att dö), **Grill max** (varna när det blir för varmt) och larmen **Hög / Låg
 grilltemperatur** som de styr. 0 = av. Grillintervallet är **0–280 °C**.
 
@@ -131,7 +140,14 @@ grilltemperatur** som de styr. 0 = av. Grillintervallet är **0–280 °C**.
 - **Sond urkopplad** — en sond som rapporterade slutade plötsligt (urdragen mitt i
   tillagningen). Återställs automatiskt efter 5 minuter.
 
-### Enhetsinställningar (kugghjulet)
+### Sondnamn och Klimat (enhetens inställningar, kugghjulet)
+
+- **Namn på sond 1, 2…** Visas i stället för "Sond 1" på enheten, och som taggen **Sondnamn** i Flows. Lämna tomt för
+  standardnamnet. Namn som satts i Typhur-appen kan Homey inte läsa.
+- **Klimat:** Homey räknar termometern som en rumstemperatur. Vill du slippa det undantar du enheten från Klimat i dess
+  avancerade inställningar. Appen kan inte göra det åt dig.
+
+### Enhetsinställningar på AT-02 (kugghjulet)
 
 | Inställning | Vad det gör |
 |---|---|
@@ -149,15 +165,9 @@ grilltemperatur** som de styr. 0 = av. Grillintervallet är **0–280 °C**.
 
 Sondväljare i Flows visar bara sonder som är anslutna just nu.
 
----
-
-*This app is an independent, unofficial integration and is not affiliated with ToGrill. See
-[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) for attribution.*
-
 ### Typhur Sync Dual
 
-Appen läser också av en **Typhur Sync Dual (WT03)** via Bluetooth. Den fungerar som AT-02: samma larm, gränser och timer
-per sond, och samma Flow-kort. Det här skiljer:
+Det här är speciellt för **Typhur Sync Dual (WT03)**:
 
 - **Mål och tillagning** ställs in på basen eller i Typhur-appen, inte från Homey. Homey läser av målet och använder det
   för larmet och i Flows.
@@ -171,3 +181,8 @@ per sond, och samma Flow-kort. Det här skiljer:
   avstängt. Appen använder då Wi-Fi, och båda fungerar samtidigt. Homey ansluter igen av sig själv, normalt inom någon minut
   eller två.
 - Om basen frågar om parkoppling: tryck **OK** på basen inom 30 sekunder.
+
+---
+
+*This app is an independent, unofficial integration and is not affiliated with ToGrill or Typhur. See
+[THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) for attribution.*

@@ -8,8 +8,8 @@
     "local"
   ],
   "name": {
-    "en": "ToGrill BBQ Thermometer",
-    "sv": "ToGrill BBQ-termometer"
+    "en": "YABBA BBQ Thermometer",
+    "sv": "YABBA BBQ-termometer"
   },
   "description": {
     "en": "Perfectly cooked barbecue, every single time.",
@@ -17,7 +17,9 @@
   },
   "tags": {
     "en": [
+      "yabba",
       "togrill",
+      "typhur",
       "bbq",
       "thermometer",
       "bluetooth",
@@ -25,7 +27,9 @@
       "probe"
     ],
     "sv": [
+      "yabba",
       "togrill",
+      "typhur",
       "bbq",
       "termometer",
       "bluetooth",
@@ -170,6 +174,15 @@
               "sv": "Sondnummer"
             },
             "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
           }
         ],
         "args": [
@@ -199,6 +212,15 @@
               "sv": "Sondnummer"
             },
             "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
           }
         ],
         "args": [
@@ -228,6 +250,15 @@
               "sv": "Sondnummer"
             },
             "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
           }
         ],
         "args": [
@@ -257,6 +288,15 @@
               "sv": "Sondnummer"
             },
             "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
           },
           {
             "name": "state",
@@ -295,6 +335,15 @@
               "sv": "Sondnummer"
             },
             "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
           }
         ],
         "args": [
@@ -1169,6 +1218,55 @@
       "id": "at02",
       "settings": [
         {
+          "type": "group",
+          "label": {
+            "en": "Probe names",
+            "sv": "Namn på sonderna"
+          },
+          "children": [
+            {
+              "id": "name_1",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 1",
+                "sv": "Namn på sond 1"
+              },
+              "value": "",
+              "hint": {
+                "en": "Shown on the device and in Flows. Leave empty for Probe 1, Probe 2 and so on.",
+                "sv": "Visas på enheten och i Flows. Lämna tomt för Sond 1, Sond 2 och så vidare."
+              }
+            },
+            {
+              "id": "name_2",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 2",
+                "sv": "Namn på sond 2"
+              },
+              "value": ""
+            },
+            {
+              "id": "name_3",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 3",
+                "sv": "Namn på sond 3"
+              },
+              "value": ""
+            },
+            {
+              "id": "name_4",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 4",
+                "sv": "Namn på sond 4"
+              },
+              "value": ""
+            }
+          ]
+        },
+        {
           "id": "ble_uuid",
           "type": "label",
           "label": {
@@ -1511,6 +1609,37 @@
       ],
       "id": "typhur-wt03",
       "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Probe names",
+            "sv": "Namn på sonderna"
+          },
+          "children": [
+            {
+              "id": "name_1",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 1",
+                "sv": "Namn på sond 1"
+              },
+              "value": "",
+              "hint": {
+                "en": "Shown on the device and in Flows. Leave empty for Probe 1, Probe 2 and so on.",
+                "sv": "Visas på enheten och i Flows. Lämna tomt för Sond 1, Sond 2 och så vidare."
+              }
+            },
+            {
+              "id": "name_2",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 2",
+                "sv": "Namn på sond 2"
+              },
+              "value": ""
+            }
+          ]
+        },
         {
           "type": "group",
           "label": {

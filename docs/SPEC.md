@@ -1,4 +1,4 @@
-# ToGrill AT-02: spec
+# YABBA BBQ Thermometer (`com.togrill`): spec for the ToGrill AT-02
 
 Status 2026-12-24: built and approved by the owner. T3 seen up to 150 °C; T4 (200 °C) and the timer Flow trigger are not seen live yet.
 Sections 1-5 describe the app as it is after v1.7.0. Section 6 is the work order.
@@ -44,6 +44,7 @@ N is 1-4. The probe index in packets is N - 1.
 | store `timer_end_N` | number, end time in ms since 1970 | **new**, `_startTimer` | null: no timer running |
 | `togrill_grill_type.probeN`, `togrill_taste.probeN` | enum | user, device frame A8 | `none` |
 | `alarm_generic.probeN` | boolean | app | - |
+| setting `name_N` | text, first 30 characters used | user | empty = "Probe N" / "Sond N". Typhur: N is 1-2 |
 | store `peripheralUuid` | string | pairing | the device must be paired again |
 | store `scales_v151` | boolean | migration v1.5.1 | migration not run |
 | store `migrated_v170` | boolean | **new**, migration v1.7.0 | migration not run |
@@ -167,3 +168,31 @@ the value in Homey. The app's own alarm compares with the value in Homey, so a t
 that alarm, and the device page shows the old target. Found by reading the code, not tested live.
 Fix, approved: `setTarget` and `setRange` also set the matching capabilities after the write, through
 `_storeProbeValue(base, probeIdx, value)`, which skips a capability the device does not have.
+
+## 7. Work order v1.8.0: probe names, both thermometers
+
+**Why.** "Salmon is done" says more than "probe 1 is done". The names set in the Typhur app are not sent over Bluetooth
+(tested 2026-12-25), so the names are kept in Homey.
+
+| | Before | After |
+|---|---|---|
+| Titles on the device page, probe alarm texts | Probe 1 | the name, when one is set |
+| Flow triggers with token `probe` (five) | number | also token `name`; `probe` is unchanged |
+| Probe picker in Flows | "Probe 1", always English | the name, else "Probe 1" / "Sond 1". The saved id is unchanged |
+
+Contracts in `lib/probe-device.js`, shared by both drivers:
+
+- `_probeName(n)`: the name from setting `name_N`, else the text `probe_name` in the language of the Homey.
+- `_probeTokens(n)`: `{ probe: n, name }`, used by every trigger that has the token `probe`.
+- `_named(cap, opts, settings)`: a copy of the options with "Probe N" / "Sond N" in the texts replaced by the name.
+  No name, or a capability without a probe number: the options unchanged.
+- `_fullOptions(cap)`: implemented by each driver, all options of a capability with its standard title.
+- `onSettings`: for each changed `name_N`, set the options again on that probe's capabilities, after the settings are saved.
+
+Test cases: name set, changed and cleared; a name with `$&`; a probe plugged in after the name was set (AT-02); an old
+device without the setting.
+
+Out of scope: reading or writing names in the thermometers.
+
+Not possible: exclude from Climate by default (owner's wish). Homey's own setting `climate_exclude` is ignored without an
+error when the app calls `setSettings` (tested 2026-12-25), and the manifest has no such option. The user sets it.

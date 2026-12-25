@@ -21,6 +21,15 @@
           "example": 1
         },
         {
+          "name": "name",
+          "type": "string",
+          "title": {
+            "en": "Probe name",
+            "sv": "Sondnamn"
+          },
+          "example": "Salmon"
+        },
+        {
           "name": "state",
           "type": "string",
           "title": {
@@ -50,6 +59,15 @@
             "sv": "Sondnummer"
           },
           "example": 1
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "title": {
+            "en": "Probe name",
+            "sv": "Sondnamn"
+          },
+          "example": "Salmon"
         }
       ]
     }

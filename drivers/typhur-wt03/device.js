@@ -57,8 +57,12 @@ class TyphurDevice extends ProbeDevice {
     for (const cap of capabilities) {
       if (this.hasCapability(cap)) continue;
       await this.addCapability(cap);
-      if (capabilitiesOptions[cap]) await this.setCapabilityOptions(cap, capabilitiesOptions[cap]);
+      if (capabilitiesOptions[cap]) await this.setCapabilityOptions(cap, this._named(cap, capabilitiesOptions[cap]));
     }
+  }
+
+  _fullOptions(cap) {
+    return this.driver.manifest.capabilitiesOptions[cap];
   }
 
   // Min, max and timer live in Homey. The base never gets them.
@@ -81,10 +85,10 @@ class TyphurDevice extends ProbeDevice {
 
   getProbeChoices(includeAmbient = false) {
     const has = cap => typeof this.getCapabilityValue(`measure_temperature.${cap}`) === 'number';
-    const out = [1, 2].filter(n => has(`probe${n}`)).map(n => ({ id: String(n), name: `Probe ${n}` }));
+    const out = [1, 2].filter(n => has(`probe${n}`)).map(n => ({ id: String(n), name: this._probeName(n) }));
     if (includeAmbient) {
       out.push(...[1, 2].filter(n => has(`ambient${n}`))
-        .map(n => ({ id: `ambient${n}`, name: `Grill (ambient) – Probe ${n}` })));
+        .map(n => ({ id: `ambient${n}`, name: `Grill (ambient) – ${this._probeName(n)}` })));
     }
     return out;
   }
@@ -348,14 +352,14 @@ class TyphurDevice extends ProbeDevice {
     await this.setCapabilityValue(cap, state);
     if (prev === null || prev === undefined) return;  // first reading, nothing has changed
     this.log(`Probe ${n}: ${prev} → ${state}`);
-    this._trgState.trigger(this, { probe: n, state }, {}).catch(this.error);
+    this._trgState.trigger(this, { ...this._probeTokens(n), state }, {}).catch(this.error);
     if (state === 'lost') {
       this._raiseProbeDisconnected();
-      this._trgDisconnected.trigger(this, { probe: n }, {}).catch(this.error);
+      this._trgDisconnected.trigger(this, this._probeTokens(n), {}).catch(this.error);
     } else if (prev === 'lost') {
       this._clearProbeDisconnected();
     }
-    if (state === 'remove') this._trgRemove.trigger(this, { probe: n }, {}).catch(this.error);
+    if (state === 'remove') this._trgRemove.trigger(this, this._probeTokens(n), {}).catch(this.error);
   }
 
 }

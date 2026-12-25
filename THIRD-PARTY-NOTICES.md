@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-This Homey app (`com.togrill`) is an independent, clean-room JavaScript
+This Homey app, YABBA BBQ Thermometer (`com.togrill`), is an independent, clean-room JavaScript
 implementation for the Homey platform. It is **not** affiliated with, endorsed
-by, or distributed by ToGrill, Home Assistant, or the authors listed below.
+by, or distributed by ToGrill, Typhur, Home Assistant, or the authors listed below.
 
 The ToGrill AT-02 Bluetooth LE protocol details used by this app — packet
 framing, command/notification byte layouts, and the GrillType / Taste / probe
