@@ -50,7 +50,8 @@ they drive. 0 = off. The grill range is **0–280 °C**.
 ### Other alarms
 
 - **Probe Disconnected** — a reporting probe suddenly stopped (pulled out mid-cook).
-  Auto-resets after 5 minutes. On the AT-02 the probe's target, min and max come back when you plug it in again.
+  Auto-resets after 5 minutes. On the AT-02 the probe's target, min and max come back when you plug it in again. Its
+  alarms start after a few steady readings, normally within a few seconds.
 
 Bluetooth from the thermometers is not encrypted, so someone nearby could send false temperatures. Do not let a
 thermometer control locks, alarms or anything else that has to be safe.
@@ -75,10 +76,10 @@ can come until it is back. Homey reconnects by itself.
 
 ### Flow cards
 
-- **Triggers:** Probe reached target · Probe disconnected · Grill too hot · Grill too cold ·
-  Battery low · Probe timer elapsed.
+- **Triggers:** Probe reached target temperature · Probe disconnected · Grill temperature too high · Grill temperature
+  too low · Battery low · Probe timer elapsed.
 - **Conditions:** Probe temperature is above a value.
-- **Actions:** Set target temperature · Set probe timer · Set probe min/max range ·
+- **Actions:** Set target temperature · Set probe timer in minutes · Set probe temperature range ·
   Set grill type · Set taste.
 
 Probe pickers in Flows list only the probes connected right now.
@@ -145,7 +146,7 @@ grilltemperatur** som de styr. 0 = av. Grillintervallet är **0–280 °C**.
 
 - **Sond urkopplad** — en sond som rapporterade slutade plötsligt (urdragen mitt i
   tillagningen). Återställs automatiskt efter 5 minuter. På AT-02 kommer sondens mål, min och max tillbaka när du
-  sätter i den igen.
+  sätter i den igen. Dess larm börjar gälla efter några stabila avläsningar, normalt inom några sekunder.
 
 Termometrarnas Bluetooth är inte krypterad, så någon i närheten kan skicka falska temperaturer. Låt inte en termometer
 styra lås, larm eller annat som måste vara säkert.
@@ -170,11 +171,11 @@ komma förrän den är tillbaka. Homey ansluter igen av sig själv.
 
 ### Flow-kort
 
-- **Utlösare:** Sond nådde måltemperatur · Sond urkopplad · Grillen för varm · Grillen för
-  kall · Lågt batteri · Sondtimer löpte ut.
+- **Utlösare:** Sond nådde måltemperatur · Sond urkopplad · Grilltemperatur för hög · Grilltemperatur för låg ·
+  Batteri lågt · Sondtimer löpte ut.
 - **Villkor:** Sondtemperatur är över ett värde.
-- **Åtgärder:** Sätt måltemperatur · Sätt sondtimer · Sätt sondens min/max · Sätt grilltyp ·
-  Sätt stekgrad.
+- **Åtgärder:** Ange måltemperatur · Ange sond-timer i minuter · Ange sondtemperaturintervall · Ange grilltyp ·
+  Ange stekgrad.
 
 Sondväljare i Flows visar bara sonder som är anslutna just nu.
 
