@@ -5,7 +5,7 @@ Report what was run, on which commit, and what was not tested.
 
 ## 1. Automatic (seconds)
 
-`npm test`: no failures. It covers both thermometers with a pretend Homey: a full cook, alarms, timer, lost probe,
+`npm test`: no failures. None skipped either: `test/update.test.js` runs the real v1.6.3 driver and needs the git tag `v1.6.3`. It covers both thermometers with a pretend Homey: a full cook, alarms, timer, lost probe,
 battery, probe names, Flow tags, broken Bluetooth data, texts in English and Swedish, version, pictures, and that
 devices and Flows from v1.6.3 keep working. Bugs we know of are in `test/known-bugs.test.js` and count as `todo`.
 Then `homey app validate --level publish`.
