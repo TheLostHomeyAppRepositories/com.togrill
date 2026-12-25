@@ -211,3 +211,37 @@ test('ToGrill AT-02: a control is connected once, and still works when the probe
   assert.deepEqual(sent, [togrill.encodeTarget(0, 65)]);
   device._stopProbeControl();
 });
+
+// Seen live 2026-12-25: while the plug was pushed in, the AT-02 sent one reading of 138.2, then nothing, then the right 30.2.
+test('ToGrill AT-02: a false reading while a probe is plugged in gives no alert', async () => {
+  const false138 = t => t.once(138.2);
+  const endings = {
+    'then unplugged':       async t => { await false138(t); await t.lost(); },
+    'then right':           async t => { await false138(t); },
+    'after two right ones': async t => { await t.once(30); await t.once(30); await false138(t); },
+    'then faulty':          async t => { await false138(t); for (let i = 0; i < 5; i++) await t.packet(frame(...FAULTS[0])); },
+  };
+  for (const [name, plugIn] of Object.entries(endings)) {
+    for (const first of [true, false]) {  // plugged in for the first time, or put back
+      const t = at02(); await t.target(60);
+      if (!first) { await t.read(30); await many(); await t.lost(); await many(); }
+      await plugIn(t); await many();
+      await t.read(30.2); await many();
+      assert.equal(count(t.device, 'probe_reached_target'), 0, `${name} ${first}`);
+      assert.equal(t.device.values['alarm_generic.probe1'], false, `${name} ${first}`);
+      await t.once(61);
+      assert.equal(count(t.device, 'probe_reached_target'), 1, `${name} ${first}: the real alert comes at once`);
+      t.device._stopProbeControl();
+    }
+  }
+});
+
+test('ToGrill AT-02: food that is done when the probe is put back gives one alert, at the third reading', async () => {
+  const t = at02(); await t.target(60); await t.read(30); await many(); await t.lost(); await many();
+  await t.once(65); await many(); await t.once(65); await many();
+  assert.equal(count(t.device, 'probe_reached_target'), 0);
+  await t.once(65); await t.once(65);
+  assert.equal(count(t.device, 'probe_reached_target'), 1);
+  assert.equal(t.device.values['alarm_generic.probe1'], true);
+  t.device._stopProbeControl();
+});

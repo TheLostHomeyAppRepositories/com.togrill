@@ -81,6 +81,8 @@ Packets (big-endian, temperature x 10, the top bit is the sign; FFFF, 8000, EFFF
 - `_evaluateProbeAlarms(i, tempC)`: the only place that turns a probe alarm on or off while the probe is connected.
   On when temp >= target, temp > max or temp < min (0 = off for each). Alarm events from the thermometer only
   call this function; they never set the alarm themselves.
+  AT-02: a probe that was just plugged in decides no alarm until it has given 3 readings in a row, at most 10 °C apart
+  (`_steady`). While the plug is pushed in, the thermometer can send a false temperature (138.2 °C seen).
 - `_startTimer(probeIdx, seconds)` (**new**): throw unless `seconds` is a finite number in 0-21600. Store the end time
   (null for 0), then `_stepTimer(N)`. Works without a connection to the thermometer.
 - `_stepTimer(n)` (**new**): show the minutes left, rounded up, and plan the next step at the next whole minute left.

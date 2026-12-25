@@ -9,6 +9,8 @@ const RECONNECT_MS   = 10_000;
 const POLL_MS        = 10_000;   // fallback read-poll interval
 const SILENT_MS      = 120_000;  // no answer for this long: the link is dead
 const FAULT_MS       = 60_000;   // a probe may give faulty readings this long before it counts as disconnected
+const STEADY_READINGS = 3;  // readings in a row before a probe that was just plugged in can alarm
+const STEADY_C = 10;        // °C they may differ from one to the next
 const BATTERY_WARN   = 20;
 const DEFAULT_MIN_C  = 20;
 const DEFAULT_MAX_C  = 100;
@@ -54,6 +56,7 @@ class ToGrillDevice extends ProbeDevice {
     this._lastAmbient     = null;  // last grill (ambient) temp, for threshold re-evaluation
     this._prevActive      = new Set();  // probe indices that reported a temp on the previous frame
     this._faultSince      = {};         // probe index → time of its first faulty reading in a row
+    this._steady          = {};         // probe index → good readings in a row since it was plugged in
     this._lastChannels    = [];         // last raw A1 channel temps (null = unplugged)
     this._visSig          = null;       // signature of the currently-shown probe/ambient set
     this._lastBattery     = null;       // last known battery %, preserved across the battery-cap migration
@@ -712,6 +715,16 @@ class ToGrillDevice extends ProbeDevice {
     for (let i = 0; i < nProbes; i++) {
       if (p.channels[i] !== null) active.add(i);
     }
+
+    // While a plug is pushed in, the thermometer can send a false temperature. No alarm
+    // is decided until the probe has given a few readings in a row that agree.
+    for (let i = 0; i < nProbes; i++) {
+      const steady = this._steady[i] ?? 0;
+      if (!active.has(i)) delete this._steady[i];
+      else if (steady >= STEADY_READINGS) continue;
+      else if (p.faulty.includes(i)) this._steady[i] = 0;
+      else this._steady[i] = steady && Math.abs(p.channels[i] - this._lastChannels[i]) <= STEADY_C ? steady + 1 : 1;
+    }
     this._lastChannels = p.channels;
 
     // Edge-triggered probe-disconnected alarm: only a probe that WAS reporting
@@ -792,6 +805,10 @@ class ToGrillDevice extends ProbeDevice {
     const caps = ['alarm_generic.ambient_high', 'alarm_generic.ambient_low', 'alarm_generic.probe_disconnected'];
     for (let n = 1; n <= 4; n++) caps.push(`alarm_generic.probe${n}`);
     return caps.some(c => this.hasCapability(c) && this.getCapabilityValue(c) === true);
+  }
+
+  _evaluateProbeAlarms(i, tempC) {
+    if ((this._steady[i] ?? 0) >= STEADY_READINGS) super._evaluateProbeAlarms(i, tempC);
   }
 
   _onProbeEvent(p) {
