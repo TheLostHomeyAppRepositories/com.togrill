@@ -392,6 +392,7 @@ class ToGrillDevice extends ProbeDevice {
         this._registerListenerFor(cap);
         const kept = this.getStoreValue(`kept_${cap}`);
         if (kept !== null && kept !== undefined) await this.setCapabilityValue(cap, kept);
+        if (cap.startsWith('togrill_timer.')) await this._stepTimer(Number(cap.slice(-1)));  // time left, or 0
       } catch (e) { this.error(`addCapability ${cap} failed: ${e.message}`); }
     } else if (!want && has) {
       try {

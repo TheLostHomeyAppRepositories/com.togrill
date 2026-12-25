@@ -109,7 +109,7 @@ Packets (big-endian, temperature x 10, the top bit is the sign; FFFF, 8000, EFFF
 6. 0 always means "off".
 7. English and Swedish are both complete.
 8. AT-02: target, min, max, grill type and taste of a probe that is unplugged are kept in store `kept_<capability>`
-   and set again when it is back.
+   and set again when it is back. The timer keeps counting and shows the time left, or 0.
 9. AT-02: an error code keeps the last temperature for up to 1 minute, then the probe counts as disconnected.
 10. AT-02: no answer for 2 minutes, or two refused requests in a row (about 20 seconds) = the link is dropped
     and connected again. Two failed connection attempts in a row = the device is shown as unavailable

@@ -184,3 +184,14 @@ test('ToGrill AT-02: with two probes, only the one that was pulled out is report
   assert.equal(t.device.values['alarm_generic.probe_disconnected'], false);
   t.device._stopProbeControl();
 });
+
+test('ToGrill AT-02: the timer shows the time left, or 0, when the probe is back', async () => {
+  const t = at02(); await t.read(40); await many();
+  await t.lost(); await many(); await t.read(41); await many();
+  assert.equal(t.device.values['togrill_timer.probe1'], 0);
+  await t.device._startTimer(0, 300);
+  await t.lost(); await many(); await t.read(41); await many();
+  assert.equal(t.device.values['togrill_timer.probe1'], 5);
+  assert.equal(count(t.device, 'probe_timer_elapsed'), 0);
+  t.device._stopProbeControl();
+});
