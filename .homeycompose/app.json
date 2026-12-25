@@ -1,14 +1,14 @@
 {
   "id": "com.togrill",
-  "version": "1.6.3",
+  "version": "1.8.0",
   "compatibility": ">=6.0.0",
   "sdk": 3,
   "platforms": [
     "local"
   ],
   "name": {
-    "en": "ToGrill BBQ Thermometer",
-    "sv": "ToGrill BBQ-termometer"
+    "en": "YABBA BBQ Thermometer",
+    "sv": "YABBA BBQ-termometer"
   },
   "description": {
     "en": "Perfectly cooked barbecue, every single time.",
@@ -16,7 +16,9 @@
   },
   "tags": {
     "en": [
+      "yabba",
       "togrill",
+      "typhur",
       "bbq",
       "thermometer",
       "bluetooth",
@@ -24,7 +26,9 @@
       "probe"
     ],
     "sv": [
+      "yabba",
       "togrill",
+      "typhur",
       "bbq",
       "termometer",
       "bluetooth",

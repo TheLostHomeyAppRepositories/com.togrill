@@ -1,0 +1,38 @@
+{
+  "id": "probe_reached_target",
+  "title": {
+    "en": "Probe reached target temperature",
+    "sv": "Sond nådde måltemperatur"
+  },
+  "hint": {
+    "en": "Fires when a probe reaches its set target temperature.",
+    "sv": "Utlöses när en sond når sin inställda måltemperatur."
+  },
+  "tokens": [
+    {
+      "name": "probe",
+      "type": "number",
+      "title": {
+        "en": "Probe number",
+        "sv": "Sondnummer"
+      },
+      "example": 1
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "title": {
+        "en": "Probe name",
+        "sv": "Sondnamn"
+      },
+      "example": "Salmon"
+    }
+  ],
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=at02|typhur-wt03"
+    }
+  ]
+}

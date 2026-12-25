@@ -117,10 +117,10 @@
   </style>
 </head>
 <body>
-  <h2>Select your ToGrill</h2>
-  <div id="list"><p class="spinner">Scanning for ToGrill devices…</p></div>
+  <h2 data-i18n="pair.list_devices.title"></h2>
+  <div id="list"><p class="spinner" data-i18n="pair.list_devices.loading"></p></div>
   <div class="actions">
-    <button class="btn-connect" id="btn-connect" disabled>Connect</button>
+    <button class="btn-connect" id="btn-connect" data-i18n="pair.list_devices.connect" disabled></button>
   </div>
 
   <script type="application/javascript">
@@ -148,7 +148,7 @@
           var prev = listEl.querySelector('.error-msg');
           if (prev) prev.remove();
           listEl.insertAdjacentHTML('beforeend',
-            '<p class="error-msg">Error: ' + _safe(err && err.message ? err.message : String(err)) + '</p>');
+            '<p class="error-msg">' + _safe(Homey.__('pair.list_devices.add_failed')) + ' ' + _safe(err && err.message ? err.message : String(err)) + '</p>');
         });
     });
 
@@ -156,7 +156,7 @@
       .then(function (devices) {
         listEl.innerHTML = '';
         if (!devices || devices.length === 0) {
-          listEl.innerHTML = '<p class="empty">No ToGrill found.<br>Make sure it is powered on and nearby.</p>';
+          listEl.innerHTML = '<p class="empty">' + _safe(Homey.__('pair.list_devices.no_devices')) + '</p>';
           return;
         }
         devices.forEach(function (device) {
@@ -179,7 +179,7 @@
         });
       })
       .catch(function (err) {
-        listEl.innerHTML = '<p class="error-msg">Scan failed: ' + _safe(err && err.message ? err.message : String(err)) + '</p>';
+        listEl.innerHTML = '<p class="error-msg">' + _safe(Homey.__('pair.list_devices.scan_failed')) + ' ' + _safe(err && err.message ? err.message : String(err)) + '</p>';
       });
   </script>
 </body>

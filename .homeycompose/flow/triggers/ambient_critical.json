@@ -1,0 +1,29 @@
+{
+  "id": "ambient_critical",
+  "title": {
+    "en": "Grill temperature too high",
+    "sv": "Grilltemperatur för hög"
+  },
+  "hint": {
+    "en": "Fires when the grill temperature rises above the set Grill Max.",
+    "sv": "Utlöses när grilltemperaturen stiger över inställt Grill max."
+  },
+  "tokens": [
+    {
+      "name": "temperature",
+      "type": "number",
+      "title": {
+        "en": "Temperature (°C)",
+        "sv": "Temperatur (°C)"
+      },
+      "example": 285
+    }
+  ],
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=at02|typhur-wt03"
+    }
+  ]
+}

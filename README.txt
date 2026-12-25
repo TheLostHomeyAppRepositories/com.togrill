@@ -1,3 +1,3 @@
-Keep an eye on every cook without leaving Homey. This app pairs directly with your ToGrill AT-02 BBQ thermometer over Bluetooth LE and streams live temperatures for up to four meat probes plus the grill's ambient sensor.
+Keep an eye on every cook without leaving Homey. YABBA is Yet Another Bluetooth Barbecue App: it connects your ToGrill AT-02 or Typhur Sync Dual straight to Homey and shows the temperature of the food and the grill, live. Everything runs locally over Bluetooth, with no bridge and no cloud account.
 
-Set a target temperature for each probe and let Homey Flows notify you the moment it is reached, warn you if a probe disconnects, or react if the grill overheats. Everything runs locally over Bluetooth — no bridge, no cloud account, and no separate phone app required.
+Let Homey Flows tell you when a probe reaches its target, a timer runs out, a probe disconnects or the grill gets too hot or too cold. On the ToGrill AT-02 you follow up to four probes and set the target, type of meat and doneness from Homey. On the Typhur Sync Dual you follow both probes with status, time left and batteries, and the target is set on the base or in the Typhur app.

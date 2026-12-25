@@ -8,6 +8,9 @@ class ToGrillDriver extends Homey.Driver {
   async onInit() {
     this.log('ToGrillDriver initialized');
 
+    // The timer, range and temperature cards also serve the Typhur, so they are
+    // registered only here.
+
     // Probe selectors are dynamic: only probes currently reporting a temperature
     // are offered (disconnected probes are hidden). includeAmbient adds the grill.
     const probeAutocomplete = (includeAmbient = false) => async (query, args) => {
@@ -28,6 +31,13 @@ class ToGrillDriver extends Homey.Driver {
     setTimer.registerRunListener(async ({ device, probe, seconds }) => {
       this.log(`[flow] set_probe_timer → ${device.getName()} probe=${probe.id} seconds=${seconds}`);
       await device.setTimer(Number(probe.id) - 1, seconds);
+    });
+
+    const setTimerMinutes = this.homey.flow.getActionCard('set_probe_timer_minutes');
+    setTimerMinutes.registerArgumentAutocompleteListener('probe', probeAutocomplete());
+    setTimerMinutes.registerRunListener(async ({ device, probe, minutes }) => {
+      this.log(`[flow] set_probe_timer_minutes → ${device.getName()} probe=${probe.id} minutes=${minutes}`);
+      await device.setTimer(Number(probe.id) - 1, minutes * 60);
     });
 
     const setRange = this.homey.flow.getActionCard('set_probe_range');
@@ -54,8 +64,8 @@ class ToGrillDriver extends Homey.Driver {
     const tempAbove = this.homey.flow.getConditionCard('probe_temp_above');
     tempAbove.registerArgumentAutocompleteListener('probe', probeAutocomplete(true));
     tempAbove.registerRunListener(async ({ device, probe, temperature }) => {
-      const capId = probe.id === 'ambient'
-        ? 'measure_temperature.ambient'
+      const capId = probe.id.startsWith('ambient')
+        ? `measure_temperature.${probe.id}`
         : `measure_temperature.probe${probe.id}`;
       const current = device.getCapabilityValue(capId);
       if (current === null || current === undefined) return false;

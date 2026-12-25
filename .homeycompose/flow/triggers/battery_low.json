@@ -1,0 +1,29 @@
+{
+  "id": "battery_low",
+  "title": {
+    "en": "Battery low",
+    "sv": "Batteri lågt"
+  },
+  "hint": {
+    "en": "Fires when the device battery drops below 20 %.",
+    "sv": "Utlöses när enhetens batteri sjunker under 20 %."
+  },
+  "tokens": [
+    {
+      "name": "battery_level",
+      "type": "number",
+      "title": {
+        "en": "Battery level (%)",
+        "sv": "Batterinivå (%)"
+      },
+      "example": 15
+    }
+  ],
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=at02|typhur-wt03"
+    }
+  ]
+}

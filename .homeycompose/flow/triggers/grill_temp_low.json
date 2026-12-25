@@ -1,0 +1,29 @@
+{
+  "id": "grill_temp_low",
+  "title": {
+    "en": "Grill temperature too low",
+    "sv": "Grilltemperatur för låg"
+  },
+  "hint": {
+    "en": "Fires when the grill temperature drops below the set Grill Min (e.g. fire dying).",
+    "sv": "Utlöses när grilltemperaturen sjunker under inställt Grill min (t.ex. elden dör)."
+  },
+  "tokens": [
+    {
+      "name": "temperature",
+      "type": "number",
+      "title": {
+        "en": "Temperature (°C)",
+        "sv": "Temperatur (°C)"
+      },
+      "example": 95
+    }
+  ],
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=at02|typhur-wt03"
+    }
+  ]
+}

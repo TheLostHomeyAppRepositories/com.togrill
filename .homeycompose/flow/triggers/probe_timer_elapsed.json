@@ -1,0 +1,38 @@
+{
+  "id": "probe_timer_elapsed",
+  "title": {
+    "en": "Probe timer elapsed",
+    "sv": "Sondtimer löpte ut"
+  },
+  "hint": {
+    "en": "Fires when a probe's timer has run out in Homey. The thermometer does not beep.",
+    "sv": "Utlöses när en sonds timer har gått ut i Homey. Termometern piper inte."
+  },
+  "tokens": [
+    {
+      "name": "probe",
+      "type": "number",
+      "title": {
+        "en": "Probe number",
+        "sv": "Sondnummer"
+      },
+      "example": 1
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "title": {
+        "en": "Probe name",
+        "sv": "Sondnamn"
+      },
+      "example": "Salmon"
+    }
+  ],
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=at02|typhur-wt03"
+    }
+  ]
+}

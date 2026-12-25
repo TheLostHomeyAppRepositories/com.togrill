@@ -1,165 +1,294 @@
 {
-  "triggers": [
-    {
-      "id": "probe_reached_target",
-      "title": { "en": "Probe reached target temperature", "sv": "Sond nådde måltemperatur" },
-      "hint":  { "en": "Fires when a probe reaches its set target temperature.", "sv": "Utlöses när en sond når sin inställda måltemperatur." },
-      "tokens": [
-        { "name": "probe", "type": "number", "title": { "en": "Probe number", "sv": "Sondnummer" }, "example": 1 }
-      ]
-    },
-    {
-      "id": "probe_disconnected",
-      "title": { "en": "Probe disconnected", "sv": "Sond urkopplad" },
-      "hint":  { "en": "Fires when a probe is unplugged from the device.", "sv": "Utlöses när en sond kopplas ur." },
-      "tokens": [
-        { "name": "probe", "type": "number", "title": { "en": "Probe number", "sv": "Sondnummer" }, "example": 1 }
-      ]
-    },
-    {
-      "id": "ambient_critical",
-      "title": { "en": "Grill temperature too high", "sv": "Grilltemperatur för hög" },
-      "hint":  { "en": "Fires when the grill temperature rises above the set Grill Max.", "sv": "Utlöses när grilltemperaturen stiger över inställt Grill max." },
-      "tokens": [
-        { "name": "temperature", "type": "number", "title": { "en": "Temperature (°C)", "sv": "Temperatur (°C)" }, "example": 285 }
-      ]
-    },
-    {
-      "id": "grill_temp_low",
-      "title": { "en": "Grill temperature too low", "sv": "Grilltemperatur för låg" },
-      "hint":  { "en": "Fires when the grill temperature drops below the set Grill Min (e.g. fire dying).", "sv": "Utlöses när grilltemperaturen sjunker under inställt Grill min (t.ex. elden dör)." },
-      "tokens": [
-        { "name": "temperature", "type": "number", "title": { "en": "Temperature (°C)", "sv": "Temperatur (°C)" }, "example": 95 }
-      ]
-    },
-    {
-      "id": "battery_low",
-      "title": { "en": "Battery low", "sv": "Batteri lågt" },
-      "hint":  { "en": "Fires when the device battery drops below 20 %.", "sv": "Utlöses när enhetens batteri sjunker under 20 %." },
-      "tokens": [
-        { "name": "battery_level", "type": "number", "title": { "en": "Battery level (%)", "sv": "Batterinivå (%)" }, "example": 15 }
-      ]
-    },
-    {
-      "id": "probe_timer_elapsed",
-      "title": { "en": "Probe timer elapsed", "sv": "Sondtimer löpte ut" },
-      "hint":  { "en": "Fires when a probe's countdown timer reaches zero on the device.", "sv": "Utlöses när en sonds nedräkningstimer når noll på enheten." },
-      "tokens": [
-        { "name": "probe", "type": "number", "title": { "en": "Probe number", "sv": "Sondnummer" }, "example": 1 }
-      ]
-    }
-  ],
-  "conditions": [
-    {
-      "id": "probe_temp_above",
-      "title": { "en": "Probe temperature !{{is|is not}} above", "sv": "Sondtemperatur !{{är|är inte}} över" },
-      "titleFormatted": {
-        "en": "[[probe]] temperature !{{is|is not}} above [[temperature]] °C",
-        "sv": "[[probe]] temperatur !{{är|är inte}} över [[temperature]] °C"
-      },
-      "hint": { "en": "True when the selected probe is hotter than the given value.", "sv": "Sant när vald sond är varmare än angivet värde." },
-      "args": [
-        { "name": "probe", "type": "autocomplete", "title": { "en": "Probe", "sv": "Sond" } },
-        { "name": "temperature", "type": "number", "title": { "en": "Temperature", "sv": "Temperatur" }, "min": 0, "max": 300, "step": 1 }
-      ]
-    }
-  ],
   "actions": [
     {
       "id": "set_target_temperature",
-      "title": { "en": "Set target temperature", "sv": "Ange måltemperatur" },
+      "title": {
+        "en": "Set target temperature",
+        "sv": "Ange måltemperatur"
+      },
       "titleFormatted": {
         "en": "Set target temperature for [[probe]] to [[temperature]] °C",
         "sv": "Ange måltemperatur för [[probe]] till [[temperature]] °C"
       },
-      "hint": { "en": "Alarm fires when the probe reaches this temperature.", "sv": "Larm utlöses när sonden når denna temperatur." },
+      "hint": {
+        "en": "Alarm fires when the probe reaches this temperature.",
+        "sv": "Larm utlöses när sonden når denna temperatur."
+      },
       "args": [
-        { "name": "probe", "type": "autocomplete", "title": { "en": "Probe", "sv": "Sond" } },
-        { "name": "temperature", "type": "number", "title": { "en": "Temperature", "sv": "Temperatur" }, "min": 0, "max": 300, "step": 1 }
+        {
+          "name": "probe",
+          "type": "autocomplete",
+          "title": {
+            "en": "Probe",
+            "sv": "Sond"
+          }
+        },
+        {
+          "name": "temperature",
+          "type": "number",
+          "title": {
+            "en": "Temperature",
+            "sv": "Temperatur"
+          },
+          "min": 0,
+          "max": 300,
+          "step": 1
+        }
       ]
     },
     {
       "id": "set_probe_timer",
-      "title": { "en": "Set probe timer", "sv": "Ange sond-timer" },
+      "deprecated": true,
+      "title": {
+        "en": "Set probe timer",
+        "sv": "Ange sond-timer"
+      },
       "titleFormatted": {
         "en": "Set timer for [[probe]] to [[seconds]] seconds",
         "sv": "Ange timer för [[probe]] till [[seconds]] sekunder"
       },
       "args": [
-        { "name": "probe", "type": "autocomplete", "title": { "en": "Probe", "sv": "Sond" } },
-        { "name": "seconds", "type": "number", "title": { "en": "Time", "sv": "Tid" }, "min": 0, "max": 7200, "step": 60 }
-      ]
-    },
-    {
-      "id": "set_probe_range",
-      "title": { "en": "Set probe temperature range", "sv": "Ange sondtemperaturintervall" },
-      "titleFormatted": {
-        "en": "Set range for [[probe]] to [[min_temp]]–[[max_temp]] °C",
-        "sv": "Ange intervall för [[probe]] till [[min_temp]]–[[max_temp]] °C"
-      },
-      "hint": { "en": "Alarm fires if temperature goes below min or above max.", "sv": "Larm utlöses om temperaturen understiger min eller överstiger max." },
-      "args": [
-        { "name": "probe", "type": "autocomplete", "title": { "en": "Probe", "sv": "Sond" } },
-        { "name": "min_temp", "type": "number", "title": { "en": "Min", "sv": "Min" }, "min": 0, "max": 300, "step": 1 },
-        { "name": "max_temp", "type": "number", "title": { "en": "Max", "sv": "Max" }, "min": 0, "max": 300, "step": 1 }
+        {
+          "name": "probe",
+          "type": "autocomplete",
+          "title": {
+            "en": "Probe",
+            "sv": "Sond"
+          }
+        },
+        {
+          "name": "seconds",
+          "type": "number",
+          "title": {
+            "en": "Time",
+            "sv": "Tid"
+          },
+          "min": 0,
+          "max": 7200,
+          "step": 60
+        }
       ]
     },
     {
       "id": "set_grill_type",
-      "title": { "en": "Set grill type", "sv": "Ange grilltyp" },
+      "title": {
+        "en": "Set grill type",
+        "sv": "Ange grilltyp"
+      },
       "titleFormatted": {
         "en": "Set grill type for [[probe]] to [[grill_type]]",
         "sv": "Ange grilltyp för [[probe]] till [[grill_type]]"
       },
-      "hint": { "en": "Selects the meat preset for the probe (works with Taste).", "sv": "Väljer köttförinställning för sonden (fungerar med stekgrad)." },
+      "hint": {
+        "en": "Selects the meat preset for the probe (works with Taste).",
+        "sv": "Väljer köttförinställning för sonden (fungerar med stekgrad)."
+      },
       "args": [
-        { "name": "probe", "type": "autocomplete", "title": { "en": "Probe", "sv": "Sond" } },
+        {
+          "name": "probe",
+          "type": "autocomplete",
+          "title": {
+            "en": "Probe",
+            "sv": "Sond"
+          }
+        },
         {
           "name": "grill_type",
           "type": "dropdown",
-          "title": { "en": "Type", "sv": "Typ" },
+          "title": {
+            "en": "Type",
+            "sv": "Typ"
+          },
           "values": [
-            { "id": "none",       "label": { "en": "None",        "sv": "Ingen" } },
-            { "id": "beef",       "label": { "en": "Beef",        "sv": "Nötkött" } },
-            { "id": "veal",       "label": { "en": "Veal",        "sv": "Kalv" } },
-            { "id": "lamb",       "label": { "en": "Lamb",        "sv": "Lamm" } },
-            { "id": "pork",       "label": { "en": "Pork",        "sv": "Fläsk" } },
-            { "id": "turkey",     "label": { "en": "Turkey",      "sv": "Kalkon" } },
-            { "id": "chicken",    "label": { "en": "Chicken",     "sv": "Kyckling" } },
-            { "id": "sausage",    "label": { "en": "Sausage",     "sv": "Korv" } },
-            { "id": "fish",       "label": { "en": "Fish",        "sv": "Fisk" } },
-            { "id": "hamburger",  "label": { "en": "Hamburger",   "sv": "Hamburgare" } },
-            { "id": "bbq_smoke",  "label": { "en": "BBQ Smoke",   "sv": "BBQ-rök" } },
-            { "id": "hot_smoke",  "label": { "en": "Hot Smoke",   "sv": "Varmrök" } },
-            { "id": "cold_smoke", "label": { "en": "Cold Smoke",  "sv": "Kallrök" } },
-            { "id": "mark_a",     "label": { "en": "Mark A",      "sv": "Märke A" } },
-            { "id": "mark_b",     "label": { "en": "Mark B",      "sv": "Märke B" } },
-            { "id": "mark_c",     "label": { "en": "Mark C",      "sv": "Märke C" } }
+            {
+              "id": "none",
+              "label": {
+                "en": "None",
+                "sv": "Ingen"
+              }
+            },
+            {
+              "id": "beef",
+              "label": {
+                "en": "Beef",
+                "sv": "Nötkött"
+              }
+            },
+            {
+              "id": "veal",
+              "label": {
+                "en": "Veal",
+                "sv": "Kalv"
+              }
+            },
+            {
+              "id": "lamb",
+              "label": {
+                "en": "Lamb",
+                "sv": "Lamm"
+              }
+            },
+            {
+              "id": "pork",
+              "label": {
+                "en": "Pork",
+                "sv": "Fläsk"
+              }
+            },
+            {
+              "id": "turkey",
+              "label": {
+                "en": "Turkey",
+                "sv": "Kalkon"
+              }
+            },
+            {
+              "id": "chicken",
+              "label": {
+                "en": "Chicken",
+                "sv": "Kyckling"
+              }
+            },
+            {
+              "id": "sausage",
+              "label": {
+                "en": "Sausage",
+                "sv": "Korv"
+              }
+            },
+            {
+              "id": "fish",
+              "label": {
+                "en": "Fish",
+                "sv": "Fisk"
+              }
+            },
+            {
+              "id": "hamburger",
+              "label": {
+                "en": "Hamburger",
+                "sv": "Hamburgare"
+              }
+            },
+            {
+              "id": "bbq_smoke",
+              "label": {
+                "en": "BBQ Smoke",
+                "sv": "BBQ-rök"
+              }
+            },
+            {
+              "id": "hot_smoke",
+              "label": {
+                "en": "Hot Smoke",
+                "sv": "Varmrök"
+              }
+            },
+            {
+              "id": "cold_smoke",
+              "label": {
+                "en": "Cold Smoke",
+                "sv": "Kallrök"
+              }
+            },
+            {
+              "id": "mark_a",
+              "label": {
+                "en": "Mark A",
+                "sv": "Märke A"
+              }
+            },
+            {
+              "id": "mark_b",
+              "label": {
+                "en": "Mark B",
+                "sv": "Märke B"
+              }
+            },
+            {
+              "id": "mark_c",
+              "label": {
+                "en": "Mark C",
+                "sv": "Märke C"
+              }
+            }
           ]
         }
       ]
     },
     {
       "id": "set_taste",
-      "title": { "en": "Set taste", "sv": "Ange stekgrad" },
+      "title": {
+        "en": "Set taste",
+        "sv": "Ange stekgrad"
+      },
       "titleFormatted": {
         "en": "Set taste for [[probe]] to [[taste]]",
         "sv": "Ange stekgrad för [[probe]] till [[taste]]"
       },
-      "hint": { "en": "Selects the desired doneness for the probe (works with Grill type).", "sv": "Väljer önskad stekgrad för sonden (fungerar med grilltyp)." },
+      "hint": {
+        "en": "Selects the desired doneness for the probe (works with Grill type).",
+        "sv": "Väljer önskad stekgrad för sonden (fungerar med grilltyp)."
+      },
       "args": [
-        { "name": "probe", "type": "autocomplete", "title": { "en": "Probe", "sv": "Sond" } },
+        {
+          "name": "probe",
+          "type": "autocomplete",
+          "title": {
+            "en": "Probe",
+            "sv": "Sond"
+          }
+        },
         {
           "name": "taste",
           "type": "dropdown",
-          "title": { "en": "Doneness", "sv": "Stekgrad" },
+          "title": {
+            "en": "Doneness",
+            "sv": "Stekgrad"
+          },
           "values": [
-            { "id": "none",        "label": { "en": "None",        "sv": "Ingen" } },
-            { "id": "rare",        "label": { "en": "Rare",        "sv": "Blodig" } },
-            { "id": "medium_rare", "label": { "en": "Medium rare", "sv": "Halvblodig" } },
-            { "id": "medium",      "label": { "en": "Medium",      "sv": "Medium" } },
-            { "id": "medium_well", "label": { "en": "Medium well", "sv": "Halvgenomstekt" } },
-            { "id": "well_done",   "label": { "en": "Well done",   "sv": "Genomstekt" } }
+            {
+              "id": "none",
+              "label": {
+                "en": "None",
+                "sv": "Ingen"
+              }
+            },
+            {
+              "id": "rare",
+              "label": {
+                "en": "Rare",
+                "sv": "Blodig"
+              }
+            },
+            {
+              "id": "medium_rare",
+              "label": {
+                "en": "Medium rare",
+                "sv": "Halvblodig"
+              }
+            },
+            {
+              "id": "medium",
+              "label": {
+                "en": "Medium",
+                "sv": "Medium"
+              }
+            },
+            {
+              "id": "medium_well",
+              "label": {
+                "en": "Medium well",
+                "sv": "Halvgenomstekt"
+              }
+            },
+            {
+              "id": "well_done",
+              "label": {
+                "en": "Well done",
+                "sv": "Genomstekt"
+              }
+            }
           ]
         }
       ]

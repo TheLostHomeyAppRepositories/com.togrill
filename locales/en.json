@@ -1,9 +1,13 @@
 {
+  "probe_name": "Probe __n__",
   "pair": {
     "list_devices": {
       "title":      "Select your ToGrill",
       "loading":    "Scanning for ToGrill devices…",
-      "no_devices": "No ToGrill found. Make sure the thermometer is powered on and in range."
+      "no_devices": "No ToGrill found. Make sure the thermometer is powered on and in range.",
+      "connect":    "Connect",
+      "add_failed": "Could not add the thermometer:",
+      "scan_failed": "The search failed:"
     }
   },
   "settings": {
@@ -13,6 +17,23 @@
   },
   "errors": {
     "not_connected": "Device not connected",
-    "connect_failed": "Failed to connect to ToGrill"
+    "connect_failed": "Failed to connect to ToGrill",
+    "no_contact": "No contact with the thermometer. Check that it is on and near Homey, and that no phone is connected to it. Homey reconnects by itself."
+  },
+  "typhur": {
+    "pair_title": "Before you start",
+    "setting_read": "Temperatures, target, status, time left, batteries",
+    "setting_set": "Target and cook",
+    "setting_homey": "Homey alarms (min, max, grill) and Homey timer. Never sent to the base",
+    "info_read": "Homey reads the Typhur: temperatures, target, status, time left and batteries. Use them in Flows and alarms.",
+    "info_set": "Start a cook and set the target on the base or in the Typhur app. That cannot be done from Homey.",
+    "info_homey": "The Homey alarms and the Homey timer are set in Homey. They give alarms and start Flows in Homey only: nothing is sent to the base, and the base does not beep for them.",
+    "pair_close_app": "Turn off Bluetooth for the Typhur app before you continue. On iPhone: Settings → Apps → Typhur → Bluetooth. Then close the app. Do this on every phone that uses it, and leave it off.",
+    "pair_why": "The base can only have one Bluetooth connection, and Homey needs it. The Typhur app still works at the same time, over Wi-Fi. Connect the base to Wi-Fi in the Typhur app first.",
+    "setting_app": "Works at the same time over Wi-Fi. Turn off Bluetooth for the app on the phone.",
+    "pair_tap_ok": "If the base asks to be paired after the device is added, tap OK on the base within 30 seconds.",
+    "no_contact": "No contact with the base. Turn off Bluetooth for the Typhur app on your phone; the app still works over Wi-Fi. Also check that the base is on and near Homey. Homey reconnects by itself.",
+    "old_homey": "This device needs a newer Homey version.",
+    "not_paired": "The base is not paired. Restart the app and tap OK on the base within 30 seconds."
   }
 }

@@ -1,15 +1,15 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.togrill",
-  "version": "1.6.3",
+  "version": "1.8.0",
   "compatibility": ">=6.0.0",
   "sdk": 3,
   "platforms": [
     "local"
   ],
   "name": {
-    "en": "ToGrill BBQ Thermometer",
-    "sv": "ToGrill BBQ-termometer"
+    "en": "YABBA BBQ Thermometer",
+    "sv": "YABBA BBQ-termometer"
   },
   "description": {
     "en": "Perfectly cooked barbecue, every single time.",
@@ -17,7 +17,9 @@
   },
   "tags": {
     "en": [
+      "yabba",
       "togrill",
+      "typhur",
       "bbq",
       "thermometer",
       "bluetooth",
@@ -25,7 +27,9 @@
       "probe"
     ],
     "sv": [
+      "yabba",
       "togrill",
+      "typhur",
       "bbq",
       "termometer",
       "bluetooth",
@@ -65,64 +69,6 @@
   "flow": {
     "triggers": [
       {
-        "id": "probe_reached_target",
-        "title": {
-          "en": "Probe reached target temperature",
-          "sv": "Sond nådde måltemperatur"
-        },
-        "hint": {
-          "en": "Fires when a probe reaches its set target temperature.",
-          "sv": "Utlöses när en sond når sin inställda måltemperatur."
-        },
-        "tokens": [
-          {
-            "name": "probe",
-            "type": "number",
-            "title": {
-              "en": "Probe number",
-              "sv": "Sondnummer"
-            },
-            "example": 1
-          }
-        ],
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=at02"
-          }
-        ]
-      },
-      {
-        "id": "probe_disconnected",
-        "title": {
-          "en": "Probe disconnected",
-          "sv": "Sond urkopplad"
-        },
-        "hint": {
-          "en": "Fires when a probe is unplugged from the device.",
-          "sv": "Utlöses när en sond kopplas ur."
-        },
-        "tokens": [
-          {
-            "name": "probe",
-            "type": "number",
-            "title": {
-              "en": "Probe number",
-              "sv": "Sondnummer"
-            },
-            "example": 1
-          }
-        ],
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=at02"
-          }
-        ]
-      },
-      {
         "id": "ambient_critical",
         "title": {
           "en": "Grill temperature too high",
@@ -147,36 +93,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=at02"
-          }
-        ]
-      },
-      {
-        "id": "grill_temp_low",
-        "title": {
-          "en": "Grill temperature too low",
-          "sv": "Grilltemperatur för låg"
-        },
-        "hint": {
-          "en": "Fires when the grill temperature drops below the set Grill Min (e.g. fire dying).",
-          "sv": "Utlöses när grilltemperaturen sjunker under inställt Grill min (t.ex. elden dör)."
-        },
-        "tokens": [
-          {
-            "name": "temperature",
-            "type": "number",
-            "title": {
-              "en": "Temperature (°C)",
-              "sv": "Temperatur (°C)"
-            },
-            "example": 95
-          }
-        ],
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=at02"
+            "filter": "driver_id=at02|typhur-wt03"
           }
         ]
       },
@@ -205,19 +122,48 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=at02"
+            "filter": "driver_id=at02|typhur-wt03"
           }
         ]
       },
       {
-        "id": "probe_timer_elapsed",
+        "id": "grill_temp_low",
         "title": {
-          "en": "Probe timer elapsed",
-          "sv": "Sondtimer löpte ut"
+          "en": "Grill temperature too low",
+          "sv": "Grilltemperatur för låg"
         },
         "hint": {
-          "en": "Fires when a probe's countdown timer reaches zero on the device.",
-          "sv": "Utlöses när en sonds nedräkningstimer når noll på enheten."
+          "en": "Fires when the grill temperature drops below the set Grill Min (e.g. fire dying).",
+          "sv": "Utlöses när grilltemperaturen sjunker under inställt Grill min (t.ex. elden dör)."
+        },
+        "tokens": [
+          {
+            "name": "temperature",
+            "type": "number",
+            "title": {
+              "en": "Temperature (°C)",
+              "sv": "Temperatur (°C)"
+            },
+            "example": 95
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=at02|typhur-wt03"
+          }
+        ]
+      },
+      {
+        "id": "probe_disconnected",
+        "title": {
+          "en": "Probe disconnected",
+          "sv": "Sond urkopplad"
+        },
+        "hint": {
+          "en": "Fires when a probe is unplugged from the device.",
+          "sv": "Utlöses när en sond kopplas ur."
         },
         "tokens": [
           {
@@ -228,13 +174,183 @@
               "sv": "Sondnummer"
             },
             "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
           }
         ],
         "args": [
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=at02"
+            "filter": "driver_id=at02|typhur-wt03"
+          }
+        ]
+      },
+      {
+        "id": "probe_reached_target",
+        "title": {
+          "en": "Probe reached target temperature",
+          "sv": "Sond nådde måltemperatur"
+        },
+        "hint": {
+          "en": "Fires when a probe reaches its set target temperature.",
+          "sv": "Utlöses när en sond når sin inställda måltemperatur."
+        },
+        "tokens": [
+          {
+            "name": "probe",
+            "type": "number",
+            "title": {
+              "en": "Probe number",
+              "sv": "Sondnummer"
+            },
+            "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=at02|typhur-wt03"
+          }
+        ]
+      },
+      {
+        "id": "probe_timer_elapsed",
+        "title": {
+          "en": "Probe timer elapsed",
+          "sv": "Sondtimer löpte ut"
+        },
+        "hint": {
+          "en": "Fires when a probe's timer has run out in Homey. The thermometer does not beep.",
+          "sv": "Utlöses när en sonds timer har gått ut i Homey. Termometern piper inte."
+        },
+        "tokens": [
+          {
+            "name": "probe",
+            "type": "number",
+            "title": {
+              "en": "Probe number",
+              "sv": "Sondnummer"
+            },
+            "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=at02|typhur-wt03"
+          }
+        ]
+      },
+      {
+        "id": "typhur_state_changed",
+        "title": {
+          "en": "Probe status changed",
+          "sv": "Sondens status ändrades"
+        },
+        "hint": {
+          "en": "Status is one of: standby, searching, charging, charged, cooking, ready, remove, resting, overheat, error, lost, unknown.",
+          "sv": "Status är någon av: standby, searching, charging, charged, cooking, ready, remove, resting, overheat, error, lost, unknown."
+        },
+        "tokens": [
+          {
+            "name": "probe",
+            "type": "number",
+            "title": {
+              "en": "Probe number",
+              "sv": "Sondnummer"
+            },
+            "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "title": {
+              "en": "Status",
+              "sv": "Status"
+            },
+            "example": "cooking"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=typhur-wt03"
+          }
+        ]
+      },
+      {
+        "id": "typhur_remove_from_heat",
+        "title": {
+          "en": "Time to remove the food from the heat",
+          "sv": "Dags att ta maten från värmen"
+        },
+        "hint": {
+          "en": "Fires when the thermometer says that the food should be removed from the heat.",
+          "sv": "Utlöses när termometern säger att maten ska tas från värmen."
+        },
+        "tokens": [
+          {
+            "name": "probe",
+            "type": "number",
+            "title": {
+              "en": "Probe number",
+              "sv": "Sondnummer"
+            },
+            "example": 1
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "title": {
+              "en": "Probe name",
+              "sv": "Sondnamn"
+            },
+            "example": "Salmon"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=typhur-wt03"
           }
         ]
       }
@@ -258,7 +374,7 @@
           {
             "type": "device",
             "name": "device",
-            "filter": "driver_id=at02"
+            "filter": "driver_id=at02|typhur-wt03"
           },
           {
             "name": "probe",
@@ -283,6 +399,99 @@
       }
     ],
     "actions": [
+      {
+        "id": "set_probe_range",
+        "title": {
+          "en": "Set probe temperature range",
+          "sv": "Ange sondtemperaturintervall"
+        },
+        "titleFormatted": {
+          "en": "Set range for [[probe]] to [[min_temp]]–[[max_temp]] °C",
+          "sv": "Ange intervall för [[probe]] till [[min_temp]]–[[max_temp]] °C"
+        },
+        "hint": {
+          "en": "Alarm fires if temperature goes below min or above max. On the Typhur, this only sets the alarm limits in Homey. Nothing is sent to the base.",
+          "sv": "Larm utlöses om temperaturen understiger min eller överstiger max. På Typhur ställer detta bara in larmgränserna i Homey. Inget skickas till basen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=at02|typhur-wt03"
+          },
+          {
+            "name": "probe",
+            "type": "autocomplete",
+            "title": {
+              "en": "Probe",
+              "sv": "Sond"
+            }
+          },
+          {
+            "name": "min_temp",
+            "type": "number",
+            "title": {
+              "en": "Min",
+              "sv": "Min"
+            },
+            "min": 0,
+            "max": 300,
+            "step": 1
+          },
+          {
+            "name": "max_temp",
+            "type": "number",
+            "title": {
+              "en": "Max",
+              "sv": "Max"
+            },
+            "min": 0,
+            "max": 300,
+            "step": 1
+          }
+        ]
+      },
+      {
+        "id": "set_probe_timer_minutes",
+        "title": {
+          "en": "Set probe timer in minutes",
+          "sv": "Ange sond-timer i minuter"
+        },
+        "titleFormatted": {
+          "en": "Set timer for [[probe]] to [[minutes]] minutes",
+          "sv": "Ange timer för [[probe]] till [[minutes]] minuter"
+        },
+        "hint": {
+          "en": "Up to 360 minutes (6 hours). 0 = no timer. The timer runs in Homey and is not shown on the thermometer.",
+          "sv": "Upp till 360 minuter (6 timmar). 0 = ingen timer. Timern går i Homey och visas inte på termometern."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=at02|typhur-wt03"
+          },
+          {
+            "name": "probe",
+            "type": "autocomplete",
+            "title": {
+              "en": "Probe",
+              "sv": "Sond"
+            }
+          },
+          {
+            "name": "minutes",
+            "type": "number",
+            "title": {
+              "en": "Minutes",
+              "sv": "Minuter"
+            },
+            "min": 0,
+            "max": 360,
+            "step": 1
+          }
+        ]
+      },
       {
         "id": "set_target_temperature",
         "title": {
@@ -326,6 +535,7 @@
       },
       {
         "id": "set_probe_timer",
+        "deprecated": true,
         "title": {
           "en": "Set probe timer",
           "sv": "Ange sond-timer"
@@ -358,58 +568,6 @@
             "min": 0,
             "max": 7200,
             "step": 60
-          }
-        ]
-      },
-      {
-        "id": "set_probe_range",
-        "title": {
-          "en": "Set probe temperature range",
-          "sv": "Ange sondtemperaturintervall"
-        },
-        "titleFormatted": {
-          "en": "Set range for [[probe]] to [[min_temp]]–[[max_temp]] °C",
-          "sv": "Ange intervall för [[probe]] till [[min_temp]]–[[max_temp]] °C"
-        },
-        "hint": {
-          "en": "Alarm fires if temperature goes below min or above max.",
-          "sv": "Larm utlöses om temperaturen understiger min eller överstiger max."
-        },
-        "args": [
-          {
-            "type": "device",
-            "name": "device",
-            "filter": "driver_id=at02"
-          },
-          {
-            "name": "probe",
-            "type": "autocomplete",
-            "title": {
-              "en": "Probe",
-              "sv": "Sond"
-            }
-          },
-          {
-            "name": "min_temp",
-            "type": "number",
-            "title": {
-              "en": "Min",
-              "sv": "Min"
-            },
-            "min": 0,
-            "max": 300,
-            "step": 1
-          },
-          {
-            "name": "max_temp",
-            "type": "number",
-            "title": {
-              "en": "Max",
-              "sv": "Max"
-            },
-            "min": 0,
-            "max": 300,
-            "step": 1
           }
         ]
       },
@@ -702,72 +860,133 @@
           "title": {
             "en": "Probe 1",
             "sv": "Sond 1"
-          }
+          },
+          "decimals": 0
         },
         "measure_temperature.probe2": {
           "title": {
             "en": "Probe 2",
             "sv": "Sond 2"
-          }
+          },
+          "decimals": 0
         },
         "measure_temperature.probe3": {
           "title": {
             "en": "Probe 3",
             "sv": "Sond 3"
-          }
+          },
+          "decimals": 0
         },
         "measure_temperature.probe4": {
           "title": {
             "en": "Probe 4",
             "sv": "Sond 4"
-          }
+          },
+          "decimals": 0
         },
         "measure_temperature.ambient": {
           "title": {
             "en": "Grill Temp",
             "sv": "Grilltemperatur"
-          }
+          },
+          "decimals": 0
         },
         "alarm_generic.probe1": {
           "title": {
             "en": "Probe 1 Alarm",
             "sv": "Sond 1-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 1 alarm",
+            "sv": "Larm för sond 1"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 1 alarm over",
+            "sv": "Larmet för sond 1 är över"
           }
         },
         "alarm_generic.probe2": {
           "title": {
             "en": "Probe 2 Alarm",
             "sv": "Sond 2-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 2 alarm",
+            "sv": "Larm för sond 2"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 2 alarm over",
+            "sv": "Larmet för sond 2 är över"
           }
         },
         "alarm_generic.probe3": {
           "title": {
             "en": "Probe 3 Alarm",
             "sv": "Sond 3-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 3 alarm",
+            "sv": "Larm för sond 3"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 3 alarm over",
+            "sv": "Larmet för sond 3 är över"
           }
         },
         "alarm_generic.probe4": {
           "title": {
             "en": "Probe 4 Alarm",
             "sv": "Sond 4-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 4 alarm",
+            "sv": "Larm för sond 4"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 4 alarm over",
+            "sv": "Larmet för sond 4 är över"
           }
         },
         "alarm_generic.ambient_high": {
           "title": {
             "en": "High Grill Temp",
             "sv": "Hög grilltemperatur"
+          },
+          "insightsTitleTrue": {
+            "en": "The grill is too hot",
+            "sv": "Grillen är för varm"
+          },
+          "insightsTitleFalse": {
+            "en": "The grill is no longer too hot",
+            "sv": "Grillen är inte längre för varm"
           }
         },
         "alarm_generic.ambient_low": {
           "title": {
             "en": "Low Grill Temp",
             "sv": "Låg grilltemperatur"
+          },
+          "insightsTitleTrue": {
+            "en": "The grill is too cold",
+            "sv": "Grillen är för kall"
+          },
+          "insightsTitleFalse": {
+            "en": "The grill is no longer too cold",
+            "sv": "Grillen är inte längre för kall"
           }
         },
         "alarm_generic.probe_disconnected": {
           "title": {
             "en": "Probe Disconnected",
             "sv": "Sond urkopplad"
+          },
+          "insightsTitleTrue": {
+            "en": "A probe was disconnected",
+            "sv": "En sond kopplades ur"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe disconnected alarm is over",
+            "sv": "Larmet om urkopplad sond är över"
           }
         },
         "target_temperature.probe1": {
@@ -776,7 +995,7 @@
             "sv": "Mål – Sond 1"
           },
           "min": 0,
-          "max": 120,
+          "max": 300,
           "step": 1,
           "units": "°C",
           "decimals": 0,
@@ -788,7 +1007,7 @@
             "sv": "Mål – Sond 2"
           },
           "min": 0,
-          "max": 120,
+          "max": 300,
           "step": 1,
           "units": "°C",
           "decimals": 0,
@@ -800,7 +1019,7 @@
             "sv": "Mål – Sond 3"
           },
           "min": 0,
-          "max": 120,
+          "max": 300,
           "step": 1,
           "units": "°C",
           "decimals": 0,
@@ -812,7 +1031,7 @@
             "sv": "Mål – Sond 4"
           },
           "min": 0,
-          "max": 120,
+          "max": 300,
           "step": 1,
           "units": "°C",
           "decimals": 0,
@@ -870,25 +1089,41 @@
           "title": {
             "en": "Timer – Probe 1",
             "sv": "Timer – Sond 1"
-          }
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
         },
         "togrill_timer.probe2": {
           "title": {
             "en": "Timer – Probe 2",
             "sv": "Timer – Sond 2"
-          }
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
         },
         "togrill_timer.probe3": {
           "title": {
             "en": "Timer – Probe 3",
             "sv": "Timer – Sond 3"
-          }
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
         },
         "togrill_timer.probe4": {
           "title": {
             "en": "Timer – Probe 4",
             "sv": "Timer – Sond 4"
-          }
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
         },
         "togrill_grill_type.probe1": {
           "title": {
@@ -983,6 +1218,55 @@
       "id": "at02",
       "settings": [
         {
+          "type": "group",
+          "label": {
+            "en": "Probe names",
+            "sv": "Namn på sonderna"
+          },
+          "children": [
+            {
+              "id": "name_1",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 1",
+                "sv": "Namn på sond 1"
+              },
+              "value": "",
+              "hint": {
+                "en": "Shown on the device and in Flows. Leave empty for Probe 1, Probe 2 and so on.",
+                "sv": "Visas på enheten och i Flows. Lämna tomt för Sond 1, Sond 2 och så vidare."
+              }
+            },
+            {
+              "id": "name_2",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 2",
+                "sv": "Namn på sond 2"
+              },
+              "value": ""
+            },
+            {
+              "id": "name_3",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 3",
+                "sv": "Namn på sond 3"
+              },
+              "value": ""
+            },
+            {
+              "id": "name_4",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 4",
+                "sv": "Namn på sond 4"
+              },
+              "value": ""
+            }
+          ]
+        },
+        {
           "id": "ble_uuid",
           "type": "label",
           "label": {
@@ -1037,6 +1321,369 @@
             "sv": "Tysta automatiskt termometerns summer så snart ett larm ljuder. Enheten kan pipa till kort innan den tystas, och det fungerar bara medan Homey är ansluten till den. Homey-flöden och notiser påverkas inte."
           },
           "value": false
+        }
+      ]
+    },
+    {
+      "name": {
+        "en": "Typhur Sync Dual",
+        "sv": "Typhur Sync Dual"
+      },
+      "class": "sensor",
+      "capabilities": [
+        "measure_temperature.probe1",
+        "measure_temperature.probe2",
+        "measure_temperature.ambient1",
+        "measure_temperature.ambient2",
+        "measure_battery",
+        "alarm_generic.probe1",
+        "alarm_generic.probe2",
+        "alarm_generic.ambient_high",
+        "alarm_generic.ambient_low",
+        "alarm_generic.probe_disconnected",
+        "measure_temperature.target1",
+        "measure_temperature.target2",
+        "togrill_min.probe1",
+        "togrill_min.probe2",
+        "togrill_max.probe1",
+        "togrill_max.probe2",
+        "togrill_timer.probe1",
+        "togrill_timer.probe2",
+        "togrill_min.ambient",
+        "togrill_max.ambient",
+        "typhur_state.probe1",
+        "typhur_state.probe2",
+        "typhur_time_left.probe1",
+        "typhur_time_left.probe2",
+        "measure_battery.probe1",
+        "measure_battery.probe2"
+      ],
+      "capabilitiesOptions": {
+        "measure_temperature.probe1": {
+          "title": {
+            "en": "Probe 1",
+            "sv": "Sond 1"
+          },
+          "decimals": 1
+        },
+        "measure_temperature.probe2": {
+          "title": {
+            "en": "Probe 2",
+            "sv": "Sond 2"
+          },
+          "decimals": 1
+        },
+        "measure_temperature.ambient1": {
+          "title": {
+            "en": "Grill Temp – Probe 1",
+            "sv": "Grilltemperatur – Sond 1"
+          },
+          "decimals": 1
+        },
+        "measure_temperature.ambient2": {
+          "title": {
+            "en": "Grill Temp – Probe 2",
+            "sv": "Grilltemperatur – Sond 2"
+          },
+          "decimals": 1
+        },
+        "alarm_generic.probe1": {
+          "title": {
+            "en": "Probe 1 Alarm",
+            "sv": "Sond 1-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 1 alarm",
+            "sv": "Larm för sond 1"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 1 alarm over",
+            "sv": "Larmet för sond 1 är över"
+          }
+        },
+        "alarm_generic.probe2": {
+          "title": {
+            "en": "Probe 2 Alarm",
+            "sv": "Sond 2-larm"
+          },
+          "insightsTitleTrue": {
+            "en": "Probe 2 alarm",
+            "sv": "Larm för sond 2"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe 2 alarm over",
+            "sv": "Larmet för sond 2 är över"
+          }
+        },
+        "alarm_generic.ambient_high": {
+          "title": {
+            "en": "High Grill Temp",
+            "sv": "Hög grilltemperatur"
+          },
+          "insightsTitleTrue": {
+            "en": "The grill is too hot",
+            "sv": "Grillen är för varm"
+          },
+          "insightsTitleFalse": {
+            "en": "The grill is no longer too hot",
+            "sv": "Grillen är inte längre för varm"
+          }
+        },
+        "alarm_generic.ambient_low": {
+          "title": {
+            "en": "Low Grill Temp",
+            "sv": "Låg grilltemperatur"
+          },
+          "insightsTitleTrue": {
+            "en": "The grill is too cold",
+            "sv": "Grillen är för kall"
+          },
+          "insightsTitleFalse": {
+            "en": "The grill is no longer too cold",
+            "sv": "Grillen är inte längre för kall"
+          }
+        },
+        "alarm_generic.probe_disconnected": {
+          "title": {
+            "en": "Probe Disconnected",
+            "sv": "Sond urkopplad"
+          },
+          "insightsTitleTrue": {
+            "en": "A probe was disconnected",
+            "sv": "En sond kopplades ur"
+          },
+          "insightsTitleFalse": {
+            "en": "Probe disconnected alarm is over",
+            "sv": "Larmet om urkopplad sond är över"
+          }
+        },
+        "measure_temperature.target1": {
+          "title": {
+            "en": "Target from base – Probe 1",
+            "sv": "Mål från basen – Sond 1"
+          },
+          "decimals": 1
+        },
+        "measure_temperature.target2": {
+          "title": {
+            "en": "Target from base – Probe 2",
+            "sv": "Mål från basen – Sond 2"
+          },
+          "decimals": 1
+        },
+        "togrill_min.probe1": {
+          "title": {
+            "en": "Homey alarm min – Probe 1",
+            "sv": "Homey-larm min – Sond 1"
+          }
+        },
+        "togrill_min.probe2": {
+          "title": {
+            "en": "Homey alarm min – Probe 2",
+            "sv": "Homey-larm min – Sond 2"
+          }
+        },
+        "togrill_max.probe1": {
+          "title": {
+            "en": "Homey alarm max – Probe 1",
+            "sv": "Homey-larm max – Sond 1"
+          }
+        },
+        "togrill_max.probe2": {
+          "title": {
+            "en": "Homey alarm max – Probe 2",
+            "sv": "Homey-larm max – Sond 2"
+          }
+        },
+        "togrill_timer.probe1": {
+          "title": {
+            "en": "Homey timer – Probe 1",
+            "sv": "Homey-timer – Sond 1"
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
+        },
+        "togrill_timer.probe2": {
+          "title": {
+            "en": "Homey timer – Probe 2",
+            "sv": "Homey-timer – Sond 2"
+          },
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "units": "min"
+        },
+        "togrill_min.ambient": {
+          "title": {
+            "en": "Homey alarm min – Grill",
+            "sv": "Homey-larm min – Grill"
+          },
+          "min": 0,
+          "max": 280,
+          "step": 1,
+          "units": "°C"
+        },
+        "togrill_max.ambient": {
+          "title": {
+            "en": "Homey alarm max – Grill",
+            "sv": "Homey-larm max – Grill"
+          },
+          "min": 0,
+          "max": 280,
+          "step": 1,
+          "units": "°C"
+        },
+        "typhur_state.probe1": {
+          "title": {
+            "en": "Status – Probe 1",
+            "sv": "Status – Sond 1"
+          }
+        },
+        "typhur_state.probe2": {
+          "title": {
+            "en": "Status – Probe 2",
+            "sv": "Status – Sond 2"
+          }
+        },
+        "typhur_time_left.probe1": {
+          "title": {
+            "en": "Time left – Probe 1",
+            "sv": "Tid kvar – Sond 1"
+          }
+        },
+        "typhur_time_left.probe2": {
+          "title": {
+            "en": "Time left – Probe 2",
+            "sv": "Tid kvar – Sond 2"
+          }
+        },
+        "measure_battery.probe1": {
+          "title": {
+            "en": "Battery – Probe 1",
+            "sv": "Batteri – Sond 1"
+          }
+        },
+        "measure_battery.probe2": {
+          "title": {
+            "en": "Battery – Probe 2",
+            "sv": "Batteri – Sond 2"
+          }
+        }
+      },
+      "images": {
+        "small": "/drivers/typhur-wt03/assets/images/small.png",
+        "large": "/drivers/typhur-wt03/assets/images/large.png",
+        "xlarge": "/drivers/typhur-wt03/assets/images/xlarge.jpg"
+      },
+      "connectivity": [
+        "ble"
+      ],
+      "energy": {
+        "batteries": [
+          "INTERNAL"
+        ]
+      },
+      "platforms": [
+        "local"
+      ],
+      "pair": [
+        {
+          "id": "start",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "typhur-wt03",
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Probe names",
+            "sv": "Namn på sonderna"
+          },
+          "children": [
+            {
+              "id": "name_1",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 1",
+                "sv": "Namn på sond 1"
+              },
+              "value": "",
+              "hint": {
+                "en": "Shown on the device and in Flows. Leave empty for Probe 1, Probe 2 and so on.",
+                "sv": "Visas på enheten och i Flows. Lämna tomt för Sond 1, Sond 2 och så vidare."
+              }
+            },
+            {
+              "id": "name_2",
+              "type": "text",
+              "label": {
+                "en": "Name of probe 2",
+                "sv": "Namn på sond 2"
+              },
+              "value": ""
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "What works in Homey",
+            "sv": "Det här fungerar i Homey"
+          },
+          "children": [
+            {
+              "id": "info_read",
+              "type": "label",
+              "label": {
+                "en": "Homey shows",
+                "sv": "Homey visar"
+              },
+              "value": "-"
+            },
+            {
+              "id": "info_set",
+              "type": "label",
+              "label": {
+                "en": "Set on the base or in the Typhur app",
+                "sv": "Ställs in på basen eller i Typhur-appen"
+              },
+              "value": "-"
+            },
+            {
+              "id": "info_homey",
+              "type": "label",
+              "label": {
+                "en": "Set in Homey, not shown on the base",
+                "sv": "Ställs in i Homey, visas inte på basen"
+              },
+              "value": "-"
+            },
+            {
+              "id": "info_app",
+              "type": "label",
+              "label": {
+                "en": "Typhur app on the phone",
+                "sv": "Typhur-appen i telefonen"
+              },
+              "value": "-"
+            }
+          ]
         }
       ]
     }
@@ -1185,7 +1832,7 @@
       "setable": true,
       "uiComponent": "slider",
       "min": 0,
-      "max": 120,
+      "max": 300,
       "step": 1,
       "units": "°C",
       "insights": false
@@ -1204,7 +1851,7 @@
       "setable": true,
       "uiComponent": "slider",
       "min": 0,
-      "max": 120,
+      "max": 300,
       "step": 1,
       "units": "°C",
       "insights": false
@@ -1312,16 +1959,135 @@
         "sv": "Sond-timer"
       },
       "desc": {
-        "en": "Countdown timer for this probe (seconds)",
-        "sv": "Nedräkningstimer för denna sond (sekunder)"
+        "en": "Countdown timer for this probe (minutes)",
+        "sv": "Nedräkningstimer för denna sond (minuter)"
       },
       "getable": true,
       "setable": true,
       "uiComponent": "slider",
       "min": 0,
-      "max": 7200,
-      "step": 60,
-      "units": "s",
+      "max": 360,
+      "step": 1,
+      "units": "min",
+      "insights": false
+    },
+    "typhur_state": {
+      "type": "enum",
+      "title": {
+        "en": "Status",
+        "sv": "Status"
+      },
+      "desc": {
+        "en": "What the probe is doing",
+        "sv": "Vad sonden gör"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "values": [
+        {
+          "id": "standby",
+          "title": {
+            "en": "Standby",
+            "sv": "Vilar"
+          }
+        },
+        {
+          "id": "searching",
+          "title": {
+            "en": "Searching",
+            "sv": "Söker"
+          }
+        },
+        {
+          "id": "charging",
+          "title": {
+            "en": "Charging",
+            "sv": "Laddar"
+          }
+        },
+        {
+          "id": "charged",
+          "title": {
+            "en": "Charged",
+            "sv": "Laddad"
+          }
+        },
+        {
+          "id": "cooking",
+          "title": {
+            "en": "Cooking",
+            "sv": "Tillagar"
+          }
+        },
+        {
+          "id": "ready",
+          "title": {
+            "en": "Ready",
+            "sv": "Klar"
+          }
+        },
+        {
+          "id": "remove",
+          "title": {
+            "en": "Remove from heat",
+            "sv": "Ta från värmen"
+          }
+        },
+        {
+          "id": "resting",
+          "title": {
+            "en": "Resting",
+            "sv": "Vilar efter tillagning"
+          }
+        },
+        {
+          "id": "overheat",
+          "title": {
+            "en": "Too hot",
+            "sv": "För varm"
+          }
+        },
+        {
+          "id": "error",
+          "title": {
+            "en": "Error",
+            "sv": "Fel"
+          }
+        },
+        {
+          "id": "lost",
+          "title": {
+            "en": "No contact",
+            "sv": "Ingen kontakt"
+          }
+        },
+        {
+          "id": "unknown",
+          "title": {
+            "en": "Unknown",
+            "sv": "Okänd"
+          }
+        }
+      ]
+    },
+    "typhur_time_left": {
+      "type": "number",
+      "title": {
+        "en": "Time left",
+        "sv": "Tid kvar"
+      },
+      "desc": {
+        "en": "Estimated minutes until the target is reached",
+        "sv": "Beräknade minuter tills målet är nått"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "min": 0,
+      "decimals": 0,
+      "units": "min",
       "insights": false
     }
   }

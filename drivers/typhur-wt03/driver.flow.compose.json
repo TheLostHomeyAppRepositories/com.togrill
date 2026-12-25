@@ -1,0 +1,75 @@
+{
+  "triggers": [
+    {
+      "id": "typhur_state_changed",
+      "title": {
+        "en": "Probe status changed",
+        "sv": "Sondens status ändrades"
+      },
+      "hint": {
+        "en": "Status is one of: standby, searching, charging, charged, cooking, ready, remove, resting, overheat, error, lost, unknown.",
+        "sv": "Status är någon av: standby, searching, charging, charged, cooking, ready, remove, resting, overheat, error, lost, unknown."
+      },
+      "tokens": [
+        {
+          "name": "probe",
+          "type": "number",
+          "title": {
+            "en": "Probe number",
+            "sv": "Sondnummer"
+          },
+          "example": 1
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "title": {
+            "en": "Probe name",
+            "sv": "Sondnamn"
+          },
+          "example": "Salmon"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "title": {
+            "en": "Status",
+            "sv": "Status"
+          },
+          "example": "cooking"
+        }
+      ]
+    },
+    {
+      "id": "typhur_remove_from_heat",
+      "title": {
+        "en": "Time to remove the food from the heat",
+        "sv": "Dags att ta maten från värmen"
+      },
+      "hint": {
+        "en": "Fires when the thermometer says that the food should be removed from the heat.",
+        "sv": "Utlöses när termometern säger att maten ska tas från värmen."
+      },
+      "tokens": [
+        {
+          "name": "probe",
+          "type": "number",
+          "title": {
+            "en": "Probe number",
+            "sv": "Sondnummer"
+          },
+          "example": 1
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "title": {
+            "en": "Probe name",
+            "sv": "Sondnamn"
+          },
+          "example": "Salmon"
+        }
+      ]
+    }
+  ]
+}

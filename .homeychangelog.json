@@ -1,4 +1,8 @@
 {
+  "1.8.0": {
+    "en": "New name: YABBA, Yet Another Bluetooth Barbecue App. Your devices and Flows keep working. New thermometer: Typhur Sync Dual. Give your probes names and use them in Flows. ToGrill AT-02: target, min and max up to 300 °C, and a timer in Homey for up to 6 hours. A running timer stops with this update. Probes keep their settings when you pull them out, alerts are more reliable, and Homey reconnects by itself.",
+    "sv": "Nytt namn: YABBA, Yet Another Bluetooth Barbecue App. Dina enheter och Flows fungerar som förut. Ny termometer: Typhur Sync Dual. Ge sonderna egna namn och använd dem i Flows. ToGrill AT-02: mål, min och max upp till 300 °C, och en timer i Homey på upp till 6 timmar. En timer som är igång stannar vid uppdateringen. Sonderna behåller sina inställningar när du drar ur dem, larmen är pålitligare och Homey ansluter igen av sig själv."
+  },
   "1.6.3": {
     "en": "The app now has a Swedish description in the App Store, and the app page links to the full manual.",
     "sv": "Appen har nu en svensk beskrivning i App Store, och appsidan länkar till den fullständiga manualen."

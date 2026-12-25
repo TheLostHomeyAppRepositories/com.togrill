@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-This Homey app (`com.togrill`) is an independent, clean-room JavaScript
+This Homey app, YABBA BBQ Thermometer (`com.togrill`), is an independent, clean-room JavaScript
 implementation for the Homey platform. It is **not** affiliated with, endorsed
-by, or distributed by ToGrill, Home Assistant, or the authors listed below.
+by, or distributed by ToGrill, Typhur, Home Assistant, or the authors listed below.
 
 The ToGrill AT-02 Bluetooth LE protocol details used by this app — packet
 framing, command/notification byte layouts, and the GrillType / Taste / probe
@@ -26,6 +26,39 @@ project. Its MIT license and copyright notice are reproduced below as required:
 MIT License
 
 Copyright (c) 2025 Joakim Plate
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## typhur-ble
+
+- Project: https://github.com/joeknoll/typhur-ble
+- License: MIT License
+
+The Typhur Bluetooth protocol in `lib/typhur-protocol.js` is based on this project.
+
+```
+MIT License
+
+Copyright (c) 2026 joeknoll
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

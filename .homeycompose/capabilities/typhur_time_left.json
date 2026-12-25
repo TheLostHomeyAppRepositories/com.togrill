@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Time left",
+    "sv": "Tid kvar"
+  },
+  "desc": {
+    "en": "Estimated minutes until the target is reached",
+    "sv": "Beräknade minuter tills målet är nått"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "min": 0,
+  "decimals": 0,
+  "units": "min",
+  "insights": false
+}

@@ -1,9 +1,13 @@
 {
+  "probe_name": "Sond __n__",
   "pair": {
     "list_devices": {
       "title":      "Välj din ToGrill",
       "loading":    "Söker efter ToGrill-enheter…",
-      "no_devices": "Ingen ToGrill hittades. Kontrollera att termometern är påslagen och inom räckhåll."
+      "no_devices": "Ingen ToGrill hittades. Kontrollera att termometern är påslagen och inom räckhåll.",
+      "connect":    "Anslut",
+      "add_failed": "Termometern kunde inte läggas till:",
+      "scan_failed": "Sökningen misslyckades:"
     }
   },
   "settings": {
@@ -13,6 +17,23 @@
   },
   "errors": {
     "not_connected": "Enheten är inte ansluten",
-    "connect_failed": "Det gick inte att ansluta till ToGrill"
+    "connect_failed": "Det gick inte att ansluta till ToGrill",
+    "no_contact": "Ingen kontakt med termometern. Kontrollera att den är på och nära Homey, och att ingen telefon är ansluten till den. Homey ansluter igen av sig själv."
+  },
+  "typhur": {
+    "pair_title": "Innan du börjar",
+    "setting_read": "Temperaturer, mål, status, tid kvar, batterier",
+    "setting_set": "Mål och tillagning",
+    "setting_homey": "Homey-larm (min, max, grill) och Homey-timer. Skickas aldrig till basen",
+    "info_read": "Homey läser av Typhur: temperaturer, mål, status, tid kvar och batterier. Använd dem i Flows och larm.",
+    "info_set": "Starta tillagningen och ställ in målet på basen eller i Typhur-appen. Det går inte att göra från Homey.",
+    "info_homey": "Homey-larmen och Homey-timern ställs in i Homey. De ger bara larm och startar Flows i Homey: inget skickas till basen, och basen piper inte för dem.",
+    "pair_close_app": "Stäng av Bluetooth för Typhur-appen innan du fortsätter. På iPhone: Inställningar → Appar → Typhur → Bluetooth. Stäng sedan appen. Gör det på alla telefoner som använder den, och låt det vara avstängt.",
+    "pair_why": "Basen kan bara ha en Bluetooth-anslutning, och den behöver Homey. Typhur-appen fungerar ändå samtidigt, via Wi-Fi. Anslut först basen till Wi-Fi i Typhur-appen.",
+    "setting_app": "Fungerar samtidigt via Wi-Fi. Stäng av Bluetooth för appen i telefonen.",
+    "pair_tap_ok": "Om basen frågar om parkoppling när enheten har lagts till: tryck OK på basen inom 30 sekunder.",
+    "no_contact": "Ingen kontakt med basen. Stäng av Bluetooth för Typhur-appen i telefonen; appen fungerar ändå via Wi-Fi. Kontrollera också att basen är på och nära Homey. Homey ansluter igen av sig själv.",
+    "old_homey": "Enheten behöver en nyare Homey-version.",
+    "not_paired": "Basen är inte parkopplad. Starta om appen och tryck OK på basen inom 30 sekunder."
   }
 }
