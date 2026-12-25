@@ -46,6 +46,7 @@ class ToGrillDevice extends ProbeDevice {
     this._deviceStatus    = null;
     this._disconnectedSet = new Set();
     this._connectErr      = null;
+    this._failures        = 0;         // failed connection attempts in a row
     this._connecting      = false;     // guard against overlapping _connect() attempts
     this._lastRawHex      = null;
     this._lastRawTime     = 0;  // tracks which probe indices are currently disconnected
@@ -472,12 +473,15 @@ class ToGrillDevice extends ProbeDevice {
 
       await this._subscribe();
       this._connectErr = null;
+      this._failures   = 0;
       await this.setAvailable();
       this.log('Connected and subscribed');
     } catch (err) {
       this._connectErr = this._reason(err);
       this.error(`Connect failed: ${this._connectErr}`);
       this._peripheral = null;
+      // One failed attempt is normal. After two, do not show an old temperature as if it were current.
+      if (++this._failures === 2) await this.setUnavailable(this.homey.__('errors.no_contact')).catch(this.error);
     } finally {
       this._connecting = false;
     }

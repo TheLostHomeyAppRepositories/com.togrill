@@ -17,7 +17,8 @@
   },
   "errors": {
     "not_connected": "Enheten är inte ansluten",
-    "connect_failed": "Det gick inte att ansluta till ToGrill"
+    "connect_failed": "Det gick inte att ansluta till ToGrill",
+    "no_contact": "Ingen kontakt med termometern. Kontrollera att den är på och nära Homey, och att ingen telefon är ansluten till den. Homey ansluter igen av sig själv."
   },
   "typhur": {
     "pair_title": "Innan du börjar",

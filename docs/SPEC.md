@@ -111,7 +111,8 @@ Packets (big-endian, temperature x 10, the top bit is the sign; FFFF, 8000, EFFF
 8. AT-02: target, min, max, grill type and taste of a probe that is unplugged are kept in store `kept_<capability>`
    and set again when it is back.
 9. AT-02: an error code keeps the last temperature for up to 1 minute, then the probe counts as disconnected.
-10. AT-02: no answer for 2 minutes = the link is dropped and connected again.
+10. AT-02: no answer for 2 minutes = the link is dropped and connected again. Two failed connection attempts in a row =
+    the device is shown as unavailable (`errors.no_contact`) until it is connected again, same as the Typhur.
 
 ## 6. Work order v1.7.0
 

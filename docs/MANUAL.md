@@ -62,6 +62,9 @@ thermometer control locks, alarms or anything else that has to be safe.
 - **Climate:** Homey counts the thermometer as a room temperature. To avoid that, exclude the device from Climate in its
   advanced settings. The app cannot do this for you.
 
+If the thermometer is off or out of range, the device is shown as **unavailable** after a short while. No temperature alarms
+can come until it is back. Homey reconnects by itself.
+
 ### Device settings on the AT-02 (gear icon)
 
 | Setting | What it does |
@@ -153,6 +156,9 @@ styra lås, larm eller annat som måste vara säkert.
   standardnamnet. Namn som satts i Typhur-appen kan Homey inte läsa.
 - **Klimat:** Homey räknar termometern som en rumstemperatur. Vill du slippa det undantar du enheten från Klimat i dess
   avancerade inställningar. Appen kan inte göra det åt dig.
+
+Om termometern är av eller utom räckhåll visas enheten som **otillgänglig** efter en kort stund. Inga temperaturlarm kan
+komma förrän den är tillbaka. Homey ansluter igen av sig själv.
 
 ### Enhetsinställningar på AT-02 (kugghjulet)
 

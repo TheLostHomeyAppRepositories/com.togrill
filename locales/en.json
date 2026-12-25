@@ -17,7 +17,8 @@
   },
   "errors": {
     "not_connected": "Device not connected",
-    "connect_failed": "Failed to connect to ToGrill"
+    "connect_failed": "Failed to connect to ToGrill",
+    "no_contact": "No contact with the thermometer. Check that it is on and near Homey, and that no phone is connected to it. Homey reconnects by itself."
   },
   "typhur": {
     "pair_title": "Before you start",

@@ -114,3 +114,23 @@ test('ToGrill AT-02: a silent link is dropped, and a late goodbye does not touch
   assert.equal(device._peripheral, links[1]);
   device._stopPoll();
 });
+
+test('ToGrill AT-02: no contact is shown after two failed attempts, not as an old temperature', async () => {
+  const { device } = at02({ store: { peripheralUuid: 'x' } });
+  const shown = []; let near = false;
+  device.homey.ble = {
+    find: async () => { if (!near) throw new Error('not found'); return { connect: async () => ({ once() {} }) }; },
+    discover: async () => [],
+  };
+  Object.assign(device, {
+    _failures: 0, _subscribe: async () => {},
+    setAvailable: async () => { shown.push('ok'); }, setUnavailable: async text => { shown.push(text); },
+  });
+  const lost = device.homey.__('errors.no_contact');
+  await device._connect(); assert.deepEqual(shown, []);   // one failed attempt is normal
+  await device._connect(); await device._connect(); assert.deepEqual(shown, [lost]);
+  near = true; await device._connect(); assert.deepEqual(shown, [lost, 'ok']);
+  near = false; device._peripheral = null;
+  await device._connect(); assert.equal(shown.length, 2);
+  await device._connect(); assert.deepEqual(shown, [lost, 'ok', lost]);
+});
