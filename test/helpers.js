@@ -7,7 +7,7 @@ const locales = { en: require('../locales/en.json'), sv: require('../locales/sv.
 
 class Device {
   constructor({ values = {}, settings = {}, store = {}, driverId, lang = 'sv' } = {}) {
-    Object.assign(this, { values, settings, store, options: {}, fired: [], errors: [] });
+    Object.assign(this, { values, settings, store, options: {}, listeners: {}, fired: [], errors: [] });
     this.driver = { manifest: manifest.drivers.find(d => d.id === driverId) };
     this.homey = {
       flow: {
@@ -39,7 +39,8 @@ class Device {
   async addCapability(cap) { this.values[cap] = null; }
   async removeCapability(cap) { delete this.values[cap]; }
   async setCapabilityOptions(cap, options) { this.options[cap] = options; }
-  registerCapabilityListener() {}
+  // Like Homey: the listener stays when the capability is removed.
+  registerCapabilityListener(cap, fn) { (this.listeners[cap] ??= []).push(fn); }
   getSettings() { return this.settings; }
   getSetting(key) { return this.settings[key]; }
   async setSettings(values) { Object.assign(this.settings, values); }
@@ -68,7 +69,7 @@ function at02(options = {}) {
   const device = new At02({ driverId: 'at02', values: values('at02'), ...options });
   device._initProbeControl();
   Object.assign(device, {
-    _disconnectedSet: new Set(), _prevActive: new Set(), _lastChannels: [], _faultSince: {}, _visSig: null, _deviceStatus: null,
+    _listening: new Set(), _disconnectedSet: new Set(), _prevActive: new Set(), _lastChannels: [], _faultSince: {}, _visSig: null, _deviceStatus: null,
   });
   const packet = async bytes => { device._lastRawHex = null; device._onRaw(togrill.wrapPayload(Buffer.from(bytes))); await settle(); await settle(); };
   const frame = (food, grill) => packet([0xA1, ...togrill.tempToBytes(food), ...Array(10).fill(0xFF), ...togrill.tempToBytes(grill)]);

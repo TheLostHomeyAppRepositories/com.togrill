@@ -44,6 +44,7 @@ class ToGrillDevice extends ProbeDevice {
     this._reconnectTimer  = null;
     this._pollTimer       = null;
     this._deviceStatus    = null;
+    this._listening       = new Set();  // capabilities that already have a listener
     this._disconnectedSet = new Set();
     this._connectErr      = null;
     this._failures        = 0;         // failed connection attempts in a row
@@ -67,8 +68,8 @@ class ToGrillDevice extends ProbeDevice {
     await this._migrateScales_v170();
 
     // Register capability listeners for every control capability that currently
-    // exists. Capabilities hidden for unplugged probes get their listener back
-    // when _setCapVisible() re-adds them, so we only register what's present now.
+    // exists. Capabilities hidden for unplugged probes get their listener when
+    // _setCapVisible() adds them, so we only register what's present now.
     for (let n = 1; n <= 4; n++) {
       for (const { cap } of this._probeCaps(n)) this._registerListenerFor(cap);
     }
@@ -350,10 +351,12 @@ class ToGrillDevice extends ProbeDevice {
     }, 100);
   }
 
-  // Wire the right capability listener for a (re-)added settable capability.
-  // Called at init for existing caps and by _setCapVisible() when one is re-added,
-  // because removeCapability() also drops its listener.
+  // Wire the right capability listener for a settable capability, once.
+  // Called at init for existing caps and by _setCapVisible() when one is added.
+  // Homey keeps the listener when a capability is removed, so a re-added one still has it.
   _registerListenerFor(cap) {
+    if (!this.hasCapability(cap) || this._listening.has(cap)) return;
+    this._listening.add(cap);
     // Target temperature now uses the system capability (own postfix per probe).
     const tgt = cap.match(/^target_temperature\.probe(\d)$/);
     if (tgt) {

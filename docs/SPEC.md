@@ -86,7 +86,8 @@ Packets (big-endian, temperature x 10, the top bit is the sign; FFFF, 8000, EFFF
 - `_stepTimer(n)` (**new**): show the minutes left, rounded up, and plan the next step at the next whole minute left.
   At zero: clear the stored end time, show 0 and fire `probe_timer_elapsed`, unless the timer ran out more than
   60 minutes ago while the app was stopped. `onInit` calls it for every stored end time.
-- `_registerListenerFor(cap)`: `togrill_timer` calls `_startTimer(i, minutes * 60)`.
+- `_registerListenerFor(cap)`: `togrill_timer` calls `_startTimer(i, minutes * 60)`. Each control is registered once (`_listening`): Homey keeps the
+  listener when a probe's controls are removed and added again.
 - `setTimer(probeIdx, seconds)`: used by both timer cards.
 - `onDeleted`, `onUninit`: clear the countdown handles.
 

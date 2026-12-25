@@ -3,7 +3,7 @@
 // A lost probe, a faulty reading or a silent link must never cost the user an alert.
 const test = require('node:test');
 const assert = require('node:assert');
-const { at02, typhurDual, count, settle } = require('./helpers');
+const { at02, typhurDual, count, settle, togrill } = require('./helpers');
 
 const many = async () => { for (let i = 0; i < 40; i++) await settle(); };
 const FAULTS = [[0xEF, 0xFF], [0xF0, 0x00], [0x80, 0x00]];
@@ -194,4 +194,20 @@ test('ToGrill AT-02: the timer shows the time left, or 0, when the probe is back
   assert.equal(t.device.values['togrill_timer.probe1'], 5);
   assert.equal(count(t.device, 'probe_timer_elapsed'), 0);
   t.device._stopProbeControl();
+});
+
+// Seen live 2026-12-25: Homey warned "listener was already registered" for six controls each time a probe came back.
+test('ToGrill AT-02: a control is connected once, and still works when the probe is back', async () => {
+  const t = at02(); const { device } = t;
+  const sent = []; device._write = async bytes => { sent.push(bytes); };
+  for (const cap of device.getCapabilities()) device._registerListenerFor(cap);
+  await t.read(40); await many();
+  for (let i = 0; i < 2; i++) { await t.lost(); await many(); await t.read(41); await many(); }
+  for (const c of ['target_temperature', 'togrill_min', 'togrill_max', 'togrill_timer', 'togrill_grill_type', 'togrill_taste']) {
+    assert.equal(device.listeners[`${c}.probe1`]?.length, 1, c);
+  }
+  sent.length = 0;
+  await device.listeners['target_temperature.probe1'][0](65);
+  assert.deepEqual(sent, [togrill.encodeTarget(0, 65)]);
+  device._stopProbeControl();
 });
