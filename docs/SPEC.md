@@ -192,7 +192,9 @@ Contracts in `lib/probe-device.js`, shared by both drivers:
 - `_named(cap, opts, settings)`: a copy of the options with "Probe N" / "Sond N" in the texts replaced by the name.
   No name, or a capability without a probe number: the options unchanged.
 - `_fullOptions(cap)`: implemented by each driver, all options of a capability with its standard title.
-- `onSettings`: for each changed `name_N`, set the options again on that probe's capabilities, after the settings are saved.
+- `onSettings`: for each changed `name_N`, set the options again on that probe's capabilities, after the settings are saved,
+  then save the changed settings once more (`_applyNames`). Without that Homey ended up with empty names (seen live
+  2026-12-25). A new save while the titles are being changed takes over from the earlier one.
 
 Test cases: name set, changed and cleared; a name with `$&`; a probe plugged in after the name was set (AT-02); an old
 device without the setting.

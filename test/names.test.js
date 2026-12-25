@@ -32,6 +32,29 @@ for (const [model, make] of Object.entries(both)) {
     assert.equal(device.options['measure_temperature.probe1'].title.sv, 'Sond 1');
   });
 
+  // Seen live 2026-12-25: the titles changed, but Homey had empty names afterwards.
+  test(`${model}: changing the titles does not wipe the saved name`, async () => {
+    const { device } = make({ settings: { name_1: '', name_2: '', auto_silence: false } });
+    device._autoSilenceBuzzer = async () => {};
+    const old = { ...device.settings };
+    const setOptions = device.setCapabilityOptions.bind(device);
+    device.setCapabilityOptions = async (...args) => { await settle(); device.settings = { ...old }; return setOptions(...args); };
+    const save = async values => {
+      const newSettings = { ...device.settings, ...values };
+      await device.onSettings({ newSettings, changedKeys: Object.keys(values) });
+      device.settings = newSettings;
+    };
+    await save({ name_1: 'Salmon', auto_silence: true });
+    await settle();
+    await save({ name_1: 'Trout' });             // saved again before the titles are done
+    await save({ name_2: 'Steak' });
+    for (let i = 0; i < 120; i++) await settle();
+    assert.deepEqual(device.settings, { name_1: 'Trout', name_2: 'Steak', auto_silence: true });
+    assert.equal(device.options['measure_temperature.probe1'].title.sv, 'Trout');
+    assert.equal(device.options['measure_temperature.probe2'].title.sv, 'Steak');
+    assert.equal(device._probeName(1), 'Trout');
+  });
+
   test(`${model}: every trigger sends exactly the tags it promises`, async () => {
     const t = make();
     Object.assign(t.device.values, { 'togrill_max.ambient': 100, 'togrill_min.ambient': 50 });
