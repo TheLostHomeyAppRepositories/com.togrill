@@ -245,3 +245,237 @@ test('ToGrill AT-02: food that is done when the probe is put back gives one aler
   assert.equal(t.device.values['alarm_generic.probe1'], true);
   t.device._stopProbeControl();
 });
+
+// ── Found in the review of 2026-12-25 ─────────────────────────────────────
+
+const FAR = [0xA1, 0xEF, 0xFF, ...Array(10).fill(0xFF), 0, 200];  // probe 1 faulty
+const back = async (t, target = 60) => { await t.target(target); await t.read(30); await many(); await t.lost(); await many(); };
+// A Bluetooth link that can be watched. The intervals are run by hand.
+function radio(device) {
+  const intervals = new Map(); const timeouts = new Map(); let id = 0;
+  device.homey = {
+    ...device.homey,
+    setInterval: fn => { intervals.set(++id, fn); return id; }, clearInterval: i => intervals.delete(i),
+    setTimeout: fn => { timeouts.set(++id, fn); return id; }, clearTimeout: i => timeouts.delete(i),
+  };
+  device.store.peripheralUuid = 'x'; device._failures = 0;
+  device.setAvailable = async () => {}; device.setUnavailable = async () => {};
+  const tick = () => Promise.all([...intervals.values()].map(fn => fn()));
+  const link = (during = async () => {}, write = async () => {}) => {
+    const p = { drops: 0, once() {}, async disconnect() { p.drops++; } };
+    const char = uuid => ({ uuid, write, discoverDescriptors: async () => { await during(); return []; }, subscribeToNotifications: async () => {} });
+    p.discoverServices = async () => [{ uuid: togrill.SERVICE_UUID, discoverCharacteristics: async () => [char(togrill.NOTIFY_UUID), char(togrill.WRITE_UUID)] }];
+    device.homey.ble = { find: async () => ({ connect: async () => p }) };
+    return p;
+  };
+  const timeUp = async () => { const all = [...timeouts.values()]; timeouts.clear(); for (const fn of all) fn(); await many(); };
+  return { tick, link, timeUp };
+}
+
+test('ToGrill AT-02: a new link is not dropped by the requests of the old one', async () => {
+  const { device } = at02(); const { tick, link } = radio(device);
+  link(); await device._connect();
+  device._peripheral = null; device._writeChar = null; device._lastHeard = Date.now() - 300_000;  // gone for 5 minutes
+  const fresh = link(tick); await device._connect();  // the interval runs while the link is being set up
+  assert.equal(fresh.drops, 0); assert.equal(device._peripheral, fresh);
+});
+
+test('ToGrill AT-02: a late error from the old link does not drop the new one', async () => {
+  const { device } = at02(); const { tick, link } = radio(device);
+  let refuse; let mode = 'ok';
+  const old = link(undefined, () => ({ ok: async () => {}, no: async () => { throw new Error('x'); }, hang: () => new Promise((_, r) => { refuse = r; }) })[mode]());
+  await device._connect();
+  mode = 'no'; await tick(); mode = 'hang'; const late = tick(); await settle();
+  assert.equal(old.drops, 0);
+  device._peripheral = null; device._writeChar = null;
+  const fresh = link(); await device._connect();
+  refuse(new Error('late')); await late;
+  assert.equal(fresh.drops, 0); assert.equal(device._peripheral, fresh);
+});
+
+test('ToGrill AT-02: after a break in the link a probe has to be steady again, and a fault starts over', async () => {
+  const t = at02(); const { device } = t; const { link } = radio(device);
+  await t.target(60); await t.read(30); await many();
+  link(); await device._connect();
+  await t.once(138.2); await t.read(30); await many();
+  assert.equal(count(device, 'probe_reached_target'), 0);
+  await t.packet(FAR); device._faultSince[0] = Date.now() - 180_000; device._lastHeard = Date.now() - 179_000;  // the link went a second later
+  device._peripheral = null; link(); await device._connect();
+  await t.packet(FAR); await many();
+  assert.equal(count(device, 'probe_disconnected'), 0);
+  await t.read(61);
+  assert.equal(count(device, 'probe_reached_target'), 1);
+  device._stopProbeControl();
+});
+
+test('ToGrill AT-02: a false reading gives no alert when Homey is slow to add the controls', async () => {
+  const t = at02(); const { device } = t; await back(t);
+  let go; const gate = new Promise(r => { go = r; }); const { addCapability } = device;
+  device.addCapability = async function (cap) { await gate; return addCapability.call(this, cap); };
+  await t.once(138.2); for (const c of [30.2, 30.3, 30.4]) await t.once(c);
+  go(); await many();
+  assert.equal(count(device, 'probe_reached_target'), 0);
+  assert.equal(device.values['measure_temperature.probe1'], 30.4);
+  await t.once(61);
+  assert.equal(count(device, 'probe_reached_target'), 1);
+  device._stopProbeControl();
+});
+
+test('ToGrill AT-02: the own alarm of the thermometer gives no extra alert while a probe is put back', async () => {
+  const alarm = { probe: 0, alarmType: 1, grillType: 0, taste: 0 };
+  const t = at02(); const { device } = t; await back(t);
+  let go; const gate = new Promise(r => { go = r; }); const { addCapability } = device;
+  device.addCapability = async function (cap) { await gate; return addCapability.call(this, cap); };
+  await t.once(65); device._onAlarmDetail(alarm);
+  await t.once(65); await t.once(65); device._onAlarmDetail(alarm);  // steady, but the target is not back yet
+  assert.equal(count(device, 'probe_reached_target'), 0);
+  go(); await many(); await t.read(65); await many();
+  assert.equal(count(device, 'probe_reached_target'), 1);
+  device._stopProbeControl();
+  const u = at02(); await u.read(65); await many(); u.device._onAlarmDetail(alarm);  // no target in Homey
+  assert.equal(count(u.device, 'probe_reached_target'), 1);
+  u.device._stopProbeControl();
+});
+
+test('ToGrill AT-02: what a Flow sets while the probe is out applies when it is back', async () => {
+  const t = at02(); const { device } = t; const v = device.values; const sent = [];
+  device._write = async b => { sent.push(b); };
+  v['togrill_grill_type.probe1'] = 'beef'; v['togrill_taste.probe1'] = 'medium';
+  await back(t);
+  await device.setTarget(0, 90); await device.setRange(0, 5, 110); sent.length = 0; await device.setGrillType(0, 'fish');
+  assert.deepEqual(sent, [togrill.encodeGrillTaste(0, togrill.GRILL_TYPES.fish, togrill.TASTES.medium)]);
+  await t.read(65); await many();
+  assert.deepEqual(['target_temperature', 'togrill_min', 'togrill_max', 'togrill_grill_type', 'togrill_taste'].map(c => v[`${c}.probe1`]), [90, 5, 110, 'fish', 'medium']);
+  assert.equal(count(device, 'probe_reached_target'), 0);
+  assert.deepEqual(device.errors, []);
+  device._stopProbeControl();
+});
+
+test('ToGrill AT-02: the target is not lost when Homey is busy or the app stops while a probe is put back', async () => {
+  const t = at02(); const { device } = t; const key = 'target_temperature.probe1'; await back(t);
+  const { setCapabilityOptions } = device;
+  device.setCapabilityOptions = async function (cap, o) { if (cap === key) throw new Error('busy'); return setCapabilityOptions.call(this, cap, o); };
+  await t.read(40); await many();
+  assert.equal(device.values[key], 60);
+  device.setCapabilityOptions = setCapabilityOptions;
+  device.values[key] = null;  // the app stopped before the value was back
+  await t.lost(); await many(); await t.read(40); await many();
+  assert.equal(device.values[key], 60);
+  device.values[key] = null; device._connect = async () => {}; device._startWatchdog = () => {};
+  await device.onInit();
+  assert.equal(device.values[key], 60);
+  device._stopProbeControl();
+});
+
+test('ToGrill AT-02: the Bluetooth address stays out of the log', async () => {
+  const { device } = at02(); const { link } = radio(device); const lines = [];
+  device.log = (...a) => lines.push(a.join(' '));
+  const no = async () => { throw new Error('Peripheral Not Found: aabbccddeeff'); };
+  link(no); await device._connect();
+  const cccd = { uuid: '2902', read: no };
+  const p = link(); const { discoverServices } = p;
+  p.discoverServices = async () => { const [s] = await discoverServices(); const get = s.discoverCharacteristics; return [{ ...s, discoverCharacteristics: async () => (await get()).map(c => ({ ...c, discoverDescriptors: async () => [cccd] })) }]; };
+  await device._connect();
+  device._write = no;
+  await assert.rejects(device.onSettings({ newSettings: { alarm_interval: 5 }, changedKeys: ['alarm_interval'] }));
+  assert.ok(lines.some(l => l.includes('CCCD read')) && device.errors.length > 0);
+  assert.doesNotMatch([...lines, ...device.errors].join('\n'), /aabbccddeeff/);
+});
+
+test('ToGrill AT-02: a cook alerts also when Homey could not show the kept target, min or max again', async () => {
+  for (const [cap, limit, food] of [['target_temperature', 60, 65], ['togrill_max', 60, 65], ['togrill_min', 50, 40]]) {
+    const t = at02(); const { device } = t; const key = `${cap}.probe1`;
+    device.values[key] = limit; await t.read(55); await many(); await t.lost(); await many();
+    const { setCapabilityValue } = device;
+    device.setCapabilityValue = async function (c, v) { if (c === key) throw new Error('busy'); return setCapabilityValue.call(this, c, v); };
+    await t.read(55); await many(); await t.read(food); await many();
+    assert.equal(device.values[key], null);
+    assert.equal(device.values['alarm_generic.probe1'], true, cap);
+    if (cap === 'target_temperature') assert.equal(count(device, 'probe_reached_target'), 1);
+    device._stopProbeControl();
+  }
+});
+
+test('ToGrill AT-02: the own alarm of the thermometer is only left to Homey when Homey has the target', async () => {
+  const alarm = probe => ({ probe, alarmType: 1, grillType: 0, taste: 0 });
+  const alerts = async (targets, plugged, named) => {
+    const t = at02(); const { device } = t;
+    for (const n of [1, 2]) device.values[`target_temperature.probe${n}`] = targets[n - 1];
+    const both = p => t.packet([0xA1, ...[0, 1].flatMap(i => (p[i] ? [...togrill.tempToBytes(p[i])] : [0xFF, 0xFF])), ...Array(8).fill(0xFF), 0, 200]);
+    await both([30, 30]); await many(); await both(plugged); await many();
+    device._onAlarmDetail(alarm(named)); await many(); device._stopProbeControl();
+    return count(device, 'probe_reached_target');
+  };
+  assert.equal(await alerts([null, null], [65], 0), 1);   // at once, also at the first reading
+  assert.equal(await alerts([60, null], [55], 0), 0);     // the app alerts at 60
+  assert.equal(await alerts([60, null], [], 0), 0);       // on its way back: the app alerts when it is steady
+  // The number in this message is not known to match the plug: never lose an alarm for it.
+  assert.equal(await alerts([null, 70], [65], 1), 1);
+  assert.equal(await alerts([null, null], [65], 1), 1);
+  assert.equal(await alerts([60, 70], [55], 1), 0);
+});
+
+test('ToGrill AT-02: a link that hangs during setup is given up, and the next one works', async () => {
+  const { device } = at02(); const { link, timeUp } = radio(device);
+  let release; const hung = link(() => (release ? undefined : new Promise(r => { release = r; })));
+  let closed; hung.disconnect = () => new Promise(r => { closed = r; });
+  const attempt = device._connect(); await many(); await timeUp();
+  assert.equal(device._connecting, true);  // no new attempt until the old link is closed
+  closed(); await attempt;
+  assert.deepEqual([device._connecting, device._peripheral], [false, null]);
+  const fresh = link(); await device._connect();
+  const { _writeChar, _pollTimer } = device;
+  release(); await many();  // the old attempt wakes up after all
+  assert.equal(fresh.drops, 0);
+  assert.deepEqual([device._peripheral === fresh, device._writeChar === _writeChar, device._pollTimer === _pollTimer], [true, true, true]);
+});
+
+test('ToGrill AT-02: a broken probe counts as disconnected after a minute, also when the link comes and goes', async t0 => {
+  const t = at02(); const { device } = t; const { link } = radio(device);
+  let now = Date.now(); t0.mock.method(Date, 'now', () => now);
+  link(); await device._connect(); await t.read(55); await many();
+  for (let i = 0; i < 3; i++) {
+    for (let s = 0; s < 25; s++) { await t.packet(FAR); now += 1000; }
+    now += 200_000; device._peripheral = null; link(); await device._connect();  // no contact: does not count
+    if (i === 1) assert.equal(count(device, 'probe_disconnected'), 0);
+  }
+  await many();
+  assert.equal(count(device, 'probe_disconnected'), 1);
+  device._stopProbeControl();
+});
+
+test('ToGrill AT-02: failed attempts to connect do not add to the time a faulty probe may have', async t0 => {
+  const t = at02(); const { device } = t; const { link } = radio(device);
+  let now = Date.now(); t0.mock.method(Date, 'now', () => now);
+  await t.packet(FAR); const began = now;
+  for (let i = 0; i < 6; i++) { now += 10_000; link().discoverServices = async () => { throw new Error('x'); }; await device._connect(); }
+  assert.equal(device._faultSince[0], began + 60_000);
+});
+
+test('ToGrill AT-02: short links are enough for an alert', async () => {
+  const t = at02(); const { device } = t; const { link } = radio(device);
+  await t.target(60); await t.read(58); await many();
+  link(); await device._connect(); await t.once(61); await many();
+  assert.equal(count(device, 'probe_reached_target'), 1);
+  device._stopProbeControl();
+});
+
+test('ToGrill AT-02: what the user or a Flow has set wins while the controls come back', async () => {
+  const t = at02(); const { device } = t; const v = device.values; const old = {};
+  device._write = async () => {};
+  v['togrill_grill_type.probe1'] = 'beef'; v['togrill_taste.probe1'] = 'medium';
+  // Homey may still answer with the old value of a removed control.
+  const { getCapabilityValue, removeCapability, setCapabilityOptions } = device;
+  device.getCapabilityValue = function (c) { return getCapabilityValue.call(this, c) ?? (c in v ? null : old[c] ?? null); };
+  device.removeCapability = async function (c) { old[c] = v[c]; return removeCapability.call(this, c); };
+  await back(t); await device.setTarget(0, 90);
+  device.setCapabilityOptions = async function (c, o) {
+    if (c === 'togrill_grill_type.probe1') device._onAlarmDetail({ probe: 0, alarmType: 0, grillType: 0, taste: 0 });
+    if (c === 'togrill_max.probe1') await device.setRange(0, 0, 95);
+    return setCapabilityOptions.call(this, c, o);
+  };
+  await t.read(65); await many();
+  assert.deepEqual(['target_temperature', 'togrill_max', 'togrill_grill_type', 'togrill_taste'].map(c => v[`${c}.probe1`]), [90, 95, 'beef', 'medium']);
+  assert.equal(count(device, 'probe_reached_target'), 0);
+  device._stopProbeControl();
+});

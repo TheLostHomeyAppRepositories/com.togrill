@@ -8,6 +8,7 @@ const { MAX_TIMER_MIN } = ProbeDevice;
 const RECONNECT_MS   = 10_000;
 const POLL_MS        = 10_000;   // fallback read-poll interval
 const SILENT_MS      = 120_000;  // no answer for this long: the link is dead
+const SETUP_MS       = 60_000;   // the setup of a new link that takes longer than this hangs
 const FAULT_MS       = 60_000;   // a probe may give faulty readings this long before it counts as disconnected
 const STEADY_READINGS = 3;  // readings in a row before a probe that was just plugged in can alarm
 const STEADY_C = 10;        // °C they may differ from one to the next
@@ -69,6 +70,9 @@ class ToGrillDevice extends ProbeDevice {
     await this._migrateCaps_v161();
     await this._migrateScales_v151();
     await this._migrateScales_v170();
+
+    // The app can have stopped while a probe's controls were being added.
+    for (const cap of this.getCapabilities()) await this._restoreKept(cap).catch(this.error);
 
     // Register capability listeners for every control capability that currently
     // exists. Capabilities hidden for unplugged probes get their listener when
@@ -394,19 +398,48 @@ class ToGrillDevice extends ProbeDevice {
       try {
         await this.addCapability(cap);
         const opts = { ...(title ? { title } : {}), ...(this._capOpts(cap) || {}) };
-        if (Object.keys(opts).length) await this.setCapabilityOptions(cap, this._named(cap, opts));
+        if (Object.keys(opts).length) {
+          await this.setCapabilityOptions(cap, this._named(cap, opts))
+            .catch(e => this.error(`setCapabilityOptions ${cap} failed: ${e.message}`));
+        }
         this._registerListenerFor(cap);
-        const kept = this.getStoreValue(`kept_${cap}`);
-        if (kept !== null && kept !== undefined) await this.setCapabilityValue(cap, kept);
+        await this._restoreKept(cap, true);
         if (cap.startsWith('togrill_timer.')) await this._stepTimer(Number(cap.slice(-1)));  // time left, or 0
       } catch (e) { this.error(`addCapability ${cap} failed: ${e.message}`); }
     } else if (!want && has) {
       try {
         // What the user has set comes back together with the probe.
-        if (KEPT.test(cap)) await this.setStoreValue(`kept_${cap}`, this.getCapabilityValue(cap));
+        const value = this.getCapabilityValue(cap) ?? null;
+        if (KEPT.test(cap) && value !== null) await this.setStoreValue(`kept_${cap}`, value);
         await this.removeCapability(cap);
       } catch (e) { this.error(`removeCapability ${cap} failed: ${e.message}`); }
     }
+  }
+
+  async _restoreKept(cap, always = false) {
+    if (!KEPT.test(cap) || !this.hasCapability(cap)) return;
+    if (!always && (this.getCapabilityValue(cap) ?? null) !== null) return;
+    const kept = this.getStoreValue(`kept_${cap}`) ?? null;
+    if (kept !== null) await this.setCapabilityValue(cap, kept);
+  }
+
+  // What the user has set for a probe, also while its controls are hidden.
+  _keptValue(base, i) {
+    const cap = `${base}.probe${i + 1}`;
+    const shown = this.hasCapability(cap) ? this.getCapabilityValue(cap) : null;
+    return shown ?? this.getStoreValue(`kept_${cap}`) ?? null;
+  }
+
+  // The alarms also work if Homey could not show the value again.
+  _limitOf(base, n) {
+    return this._keptValue(base, n - 1);
+  }
+
+  // Set by a Flow, also while the probe is unplugged or just coming back.
+  async _storeProbeValue(base, i, value) {
+    const cap = `${base}.probe${i + 1}`;
+    if (KEPT.test(cap)) await this.setStoreValue(`kept_${cap}`, value);
+    await super._storeProbeValue(base, i, value);
   }
 
   // Show only the probes that are currently plugged in (reporting a temperature),
@@ -425,6 +458,17 @@ class ToGrillDevice extends ProbeDevice {
   }
 
   // ── BLE connection ────────────────────────────────────────────────────────
+
+  // Homey documents no time limit for its Bluetooth calls.
+  async _withTimeout(promise) {
+    let timer;
+    const limit = new Promise((_, reject) => { timer = this.homey.setTimeout(() => reject(new Error('No answer in time')), SETUP_MS); });
+    try {
+      return await Promise.race([promise, limit]);
+    } finally {
+      this.homey.clearTimeout(timer);
+    }
+  }
 
   async _connect() {
     // Re-entrancy guard: a BLE connect on this firmware can take ~15 s, longer
@@ -462,8 +506,14 @@ class ToGrillDevice extends ProbeDevice {
         }
       }
 
+      this._stopPoll();  // the requests of the old link must not touch the new one
       const peripheral = await ad.connect();
       this._peripheral = peripheral;
+      // A probe can have been moved while there was no contact: it is steady again if the first reading
+      // agrees with the last one. The time without contact does not count as a fault.
+      for (const i of Object.keys(this._steady)) this._steady[i] = Math.min(this._steady[i], STEADY_READINGS - 1);
+      for (const i of Object.keys(this._faultSince)) this._faultSince[i] += Date.now() - this._lastHeard;
+      this._lastHeard = Date.now();
 
       peripheral.once('disconnect', () => {
         if (this._peripheral !== peripheral) return;  // an old link, already replaced
@@ -478,7 +528,7 @@ class ToGrillDevice extends ProbeDevice {
         }, 2000);
       });
 
-      await this._subscribe();
+      await this._withTimeout(this._subscribe(peripheral));
       this._connectErr = null;
       this._failures   = 0;
       await this.setAvailable();
@@ -486,7 +536,12 @@ class ToGrillDevice extends ProbeDevice {
     } catch (err) {
       this._connectErr = this._reason(err);
       this.error(`Connect failed: ${this._connectErr}`);
+      const unfinished = this._peripheral;
       this._peripheral = null;
+      this._notifyChar = null;
+      this._writeChar  = null;
+      // Wait for it, or it could close the next link.
+      if (unfinished) await this._withTimeout(unfinished.disconnect()).catch(() => {});
       // One failed attempt is normal. After two, do not show an old temperature as if it were current.
       if (++this._failures === 2) await this.setUnavailable(this.homey.__('errors.no_contact')).catch(this.error);
     } finally {
@@ -494,8 +549,10 @@ class ToGrillDevice extends ProbeDevice {
     }
   }
 
-  async _subscribe() {
-    const services = await this._peripheral.discoverServices();
+  async _subscribe(peripheral) {
+    // An attempt that was given up must not touch the link that replaced it.
+    const check = () => { if (this._peripheral !== peripheral) throw new Error('The link was lost during setup'); };
+    const services = await peripheral.discoverServices();
     this.log(`Services: [${services.map(s => s.uuid).join(', ')}]`);
 
     const service = services.find(s => _uuidMatch(s.uuid, protocol.SERVICE_UUID));
@@ -512,6 +569,7 @@ class ToGrillDevice extends ProbeDevice {
     // without dashes — using the char object sidesteps that lookup entirely.
     const writeChar = chars.find(c => _uuidMatch(c.uuid, protocol.WRITE_UUID));
     if (!writeChar) throw new Error(`Write char not found. Has: [${chars.map(c => c.uuid).join(', ')}]`);
+    check();
     this._writeChar = writeChar;
 
     // Read CCCD before subscribe to see its current state
@@ -524,15 +582,16 @@ class ToGrillDevice extends ProbeDevice {
           const before = await cccd.read();
           this.log(`CCCD before subscribe: 0x${before.toString('hex')} (0100=notify, 0200=indicate, 0000=off)`);
         } catch (e) {
-          this.log(`CCCD read: ${e.message}`);
+          this.log(`CCCD read: ${this._reason(e)}`);
         }
       }
     } catch (e) {
-      this.log(`Descriptor step: ${e.message}`);
+      this.log(`Descriptor step: ${this._reason(e)}`);
     }
 
+    check();
     this._notifyChar = notifyChar;
-    await this._notifyChar.subscribeToNotifications(data => this._onRaw(data));
+    await notifyChar.subscribeToNotifications(data => this._onRaw(data));
     this.log('subscribeToNotifications() resolved');
 
     // Read CCCD after subscribe — tells us what subscribeToNotifications actually set
@@ -544,16 +603,18 @@ class ToGrillDevice extends ProbeDevice {
           const after = await cccd.read();
           this.log(`CCCD after subscribe:  0x${after.toString('hex')} (0100=notify, 0200=indicate)`);
         } catch (e) {
-          this.log(`CCCD read after: ${e.message}`);
+          this.log(`CCCD read after: ${this._reason(e)}`);
         }
       }
     } catch (e) {}
 
+    check();
     // The AT-02 does not stream A0/A1 on its own — it answers requests.
     // Kick off one status + one temperature request now; replies arrive via _onRaw.
     await this._requestStatus();
     await this._requestTemperatures();
 
+    check();
     this._startPoll();
   }
 
@@ -580,7 +641,8 @@ class ToGrillDevice extends ProbeDevice {
     let failed = 0;  // refused requests in a row
     this._lastHeard = Date.now();
     this._pollTimer = this.homey.setInterval(async () => {
-      if (!this._peripheral || !this._writeChar) return;
+      const peripheral = this._peripheral;
+      if (!peripheral || !this._writeChar) return;
       if (Date.now() - this._lastHeard > SILENT_MS) {
         this._dropLink();
         return;
@@ -597,7 +659,7 @@ class ToGrillDevice extends ProbeDevice {
         failed = 0;
       } catch (e) {
         this.log(`POLL request failed: ${this._reason(e)}`);
-        if (++failed === 2 && this._peripheral) this._dropLink();
+        if (++failed === 2 && this._peripheral === peripheral) this._dropLink();
       }
     }, POLL_MS);
   }
@@ -763,10 +825,12 @@ class ToGrillDevice extends ProbeDevice {
       // One change at a time, or a probe that comes straight back could lose its controls.
       this._visJob = (this._visJob ?? Promise.resolve()).then(() => this._syncProbeVisibility(active, hasAmbient));
       await this._visJob;
+      p = { ...p, channels: this._lastChannels };  // newer readings can have come in the meantime
     }
 
     // Push the live temperatures for the probes that are shown.
     for (const i of active) {
+      if (p.channels[i] === null) continue;
       const cap = `measure_temperature.${probeNames[i]}`;
       if (this.hasCapability(cap)) this.setCapabilityValue(cap, p.channels[i]).catch(this.error);
       this._evaluateProbeAlarms(i, p.channels[i]);
@@ -849,8 +913,11 @@ class ToGrillDevice extends ProbeDevice {
 
     if (p.alarmType === 1) {
       this._evaluateProbeAlarms(p.probe, this._lastChannels[p.probe]);
-      // With a target in Homey the line above has already fired the Flow trigger.
-      if (!this._targetOf(p.probe + 1)) {
+      // With a target in Homey, _evaluateProbeAlarms fires the Flow trigger. If the named probe is not plugged in,
+      // the number may not match the plug: then all probes that are plugged in need a target in Homey.
+      const inHomey = i => !!this._targetOf(i + 1);
+      const covered = this._prevActive.has(p.probe) || [...this._prevActive].every(inHomey);
+      if (!inHomey(p.probe) || !covered) {
         this._trgReachedTarget.trigger(this, this._probeTokens(p.probe + 1), {}).catch(this.error);
       }
       this._autoSilenceBuzzer();
@@ -903,13 +970,13 @@ class ToGrillDevice extends ProbeDevice {
   // Grill type + taste share one A3/0x03 packet, so sending one must preserve the
   // other probe-local value. Read the sibling capability and write both together.
   async _setGrillType(probeIdx, grillId) {
-    const tId = this.getCapabilityValue(`togrill_taste.probe${probeIdx + 1}`) ?? 'none';
+    const tId = this._keptValue('togrill_taste', probeIdx) ?? 'none';
     await this._write(protocol.encodeGrillTaste(
       probeIdx, protocol.GRILL_TYPES[grillId] ?? 0, protocol.TASTES[tId] ?? 0));
   }
 
   async _setTaste(probeIdx, tasteIdValue) {
-    const gId = this.getCapabilityValue(`togrill_grill_type.probe${probeIdx + 1}`) ?? 'none';
+    const gId = this._keptValue('togrill_grill_type', probeIdx) ?? 'none';
     await this._write(protocol.encodeGrillTaste(
       probeIdx, protocol.GRILL_TYPES[gId] ?? 0, protocol.TASTES[tasteIdValue] ?? 0));
   }
@@ -929,12 +996,12 @@ class ToGrillDevice extends ProbeDevice {
 
   async setGrillType(probeIdx, grillId) {
     await this._setGrillType(probeIdx, grillId);
-    await this.setCapabilityValue(`togrill_grill_type.probe${probeIdx + 1}`, grillId).catch(this.error);
+    await this._storeProbeValue('togrill_grill_type', probeIdx, grillId);
   }
 
   async setTaste(probeIdx, tasteIdValue) {
     await this._setTaste(probeIdx, tasteIdValue);
-    await this.setCapabilityValue(`togrill_taste.probe${probeIdx + 1}`, tasteIdValue).catch(this.error);
+    await this._storeProbeValue('togrill_taste', probeIdx, tasteIdValue);
   }
 
   // Connected probes for Flow autocomplete — a probe counts as connected when it
@@ -967,7 +1034,7 @@ class ToGrillDevice extends ProbeDevice {
         await this._write(protocol.encodeAlarmSettings(0, interval));  // 0 = °C, keep unit
         this.log(`Alarm interval set to ${interval} min`);
       } catch (e) {
-        this.error(`Failed to write alarm interval: ${e.message}`);
+        this.error(`Failed to write alarm interval: ${this._reason(e)}`);
         throw new Error(this.homey.__('errors.not_connected') || 'Device not connected');
       }
     }

@@ -113,6 +113,13 @@ Packets (big-endian, temperature x 10, the top bit is the sign; FFFF, 8000, EFFF
 7. English and Swedish are both complete.
 8. AT-02: target, min, max, grill type and taste of a probe that is unplugged are kept in store `kept_<capability>`
    and set again when it is back. The timer keeps counting and shows the time left, or 0.
+   A Flow that sets one of them meanwhile changes the kept value. An empty value never replaces a kept one, and `onInit`
+   restores a kept value to an empty control (`_restoreKept`, `_keptValue`, `_storeProbeValue`).
+   The alarms use the kept value if the control is empty (`_limitOf`).
+   Every new link stops the old requests. A probe that was steady is steady again if its first reading is within 10 °C of
+   the last one. Time without contact does not count in `_faultSince`. A setup (`_subscribe`) that takes over 60 seconds
+   (`SETUP_MS`) is given up and tried again.
+   The thermometer's own alarm fires the trigger at once, except when Homey has the target: then the app decides.
 9. AT-02: an error code keeps the last temperature for up to 1 minute, then the probe counts as disconnected.
 10. AT-02: no answer for 2 minutes, or two refused requests in a row (about 20 seconds) = the link is dropped
     and connected again. Two failed connection attempts in a row = the device is shown as unavailable
