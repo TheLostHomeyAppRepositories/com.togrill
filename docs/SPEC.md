@@ -108,6 +108,10 @@ Packets (big-endian, temperature x 10, the top bit is the sign; FFFF, 8000, EFFF
 5. `togrill_rssi.json` and `togrill_target.json` stay in the app (see the comment above `_migrateCaps_v161`).
 6. 0 always means "off".
 7. English and Swedish are both complete.
+8. AT-02: target, min, max, grill type and taste of a probe that is unplugged are kept in store `kept_<capability>`
+   and set again when it is back.
+9. AT-02: an error code keeps the last temperature for up to 1 minute, then the probe counts as disconnected.
+10. AT-02: no answer for 2 minutes = the link is dropped and connected again.
 
 ## 6. Work order v1.7.0
 

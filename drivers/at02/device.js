@@ -7,9 +7,13 @@ const { MAX_TIMER_MIN } = ProbeDevice;
 
 const RECONNECT_MS   = 10_000;
 const POLL_MS        = 10_000;   // fallback read-poll interval
+const SILENT_MS      = 120_000;  // no answer for this long: the link is dead
+const FAULT_MS       = 60_000;   // a probe may give faulty readings this long before it counts as disconnected
 const BATTERY_WARN   = 20;
 const DEFAULT_MIN_C  = 20;
 const DEFAULT_MAX_C  = 100;
+
+const KEPT = /^(target_temperature|togrill_(min|max|grill_type|taste))\.probe/;
 
 const ALARM_TEXTS = {
   'alarm_generic.ambient_high': {
@@ -47,6 +51,7 @@ class ToGrillDevice extends ProbeDevice {
     this._lastRawTime     = 0;  // tracks which probe indices are currently disconnected
     this._lastAmbient     = null;  // last grill (ambient) temp, for threshold re-evaluation
     this._prevActive      = new Set();  // probe indices that reported a temp on the previous frame
+    this._faultSince      = {};         // probe index → time of its first faulty reading in a row
     this._lastChannels    = [];         // last raw A1 channel temps (null = unplugged)
     this._visSig          = null;       // signature of the currently-shown probe/ambient set
     this._lastBattery     = null;       // last known battery %, preserved across the battery-cap migration
@@ -384,9 +389,13 @@ class ToGrillDevice extends ProbeDevice {
         const opts = { ...(title ? { title } : {}), ...(this._capOpts(cap) || {}) };
         if (Object.keys(opts).length) await this.setCapabilityOptions(cap, this._named(cap, opts));
         this._registerListenerFor(cap);
+        const kept = this.getStoreValue(`kept_${cap}`);
+        if (kept !== null && kept !== undefined) await this.setCapabilityValue(cap, kept);
       } catch (e) { this.error(`addCapability ${cap} failed: ${e.message}`); }
     } else if (!want && has) {
       try {
+        // What the user has set comes back together with the probe.
+        if (KEPT.test(cap)) await this.setStoreValue(`kept_${cap}`, this.getCapabilityValue(cap));
         await this.removeCapability(cap);
       } catch (e) { this.error(`removeCapability ${cap} failed: ${e.message}`); }
     }
@@ -427,7 +436,7 @@ class ToGrillDevice extends ProbeDevice {
 
     this._connecting = true;
     try {
-      this.log(`Connecting to ${uuid}…`);
+      this.log('Connecting…');
 
       // find() returns a cached advertisement or runs a short scan.
       // If it throws, fall back to a full discover() scan so we get fresh results.
@@ -435,20 +444,21 @@ class ToGrillDevice extends ProbeDevice {
       try {
         ad = await this.homey.ble.find(uuid);
       } catch (findErr) {
-        this.log(`find() failed (${findErr.message}) — running discover() as fallback`);
+        this.log(`find() failed (${this._reason(findErr)}) — running discover() as fallback`);
         const all = await this.homey.ble.discover([], 10000);
-        this.log(`discover() found ${all.length} device(s): ${all.map(a => `${a.localName || '?'}(${a.uuid})`).join(', ')}`);
+        this.log(`discover() found ${all.length} device(s)`);
         ad = all.find(a => a.uuid === uuid);
         if (!ad) {
-          // The full scan list is already logged above; keep the thrown error
-          // short so the UI never shows a wall of other people's BLE devices.
+          // Never name the devices found: they can belong to other people.
           throw new Error('Thermometer not found while scanning — it may be out of range, asleep, or still connected to another app or phone');
         }
       }
 
-      this._peripheral = await ad.connect();
+      const peripheral = await ad.connect();
+      this._peripheral = peripheral;
 
-      this._peripheral.once('disconnect', () => {
+      peripheral.once('disconnect', () => {
+        if (this._peripheral !== peripheral) return;  // an old link, already replaced
         this.log('BLE disconnected — scheduling immediate reconnect');
         this._peripheral = null;
         this._notifyChar = null;
@@ -456,7 +466,7 @@ class ToGrillDevice extends ProbeDevice {
         // Reconnect after 2 s to give the device time to re-advertise.
         // The watchdog also covers persistent failures.
         this.homey.setTimeout(() => {
-          if (!this._peripheral) this._connect().catch(e => this.error(`Reconnect failed: ${e.message}`));
+          if (!this._peripheral) this._connect().catch(e => this.error(`Reconnect failed: ${this._reason(e)}`));
         }, 2000);
       });
 
@@ -465,8 +475,8 @@ class ToGrillDevice extends ProbeDevice {
       await this.setAvailable();
       this.log('Connected and subscribed');
     } catch (err) {
-      this.error(`Connect failed: ${err.message}`);
-      this._connectErr = err.message;
+      this._connectErr = this._reason(err);
+      this.error(`Connect failed: ${this._connectErr}`);
       this._peripheral = null;
     } finally {
       this._connecting = false;
@@ -556,8 +566,13 @@ class ToGrillDevice extends ProbeDevice {
   _startPoll() {
     this._stopPoll();
     let tick = 0;
+    this._lastHeard = Date.now();
     this._pollTimer = this.homey.setInterval(async () => {
       if (!this._peripheral || !this._writeChar) return;
+      if (Date.now() - this._lastHeard > SILENT_MS) {
+        this._dropLink();
+        return;
+      }
       try {
         // Ask for fresh temperatures every tick; refresh status (battery,
         // probe count) less often — once per ~6 ticks (~1 min at 10s).
@@ -568,9 +583,19 @@ class ToGrillDevice extends ProbeDevice {
         if (this._autoSilence && this._anyAlarmActive()) await this._autoSilenceBuzzer();
         tick++;
       } catch (e) {
-        this.log(`POLL request failed: ${e.message}`);
+        this.log(`POLL request failed: ${this._reason(e)}`);
       }
     }, POLL_MS);
+  }
+
+  // The link can die without a disconnect. The watchdog then connects again.
+  _dropLink() {
+    this.log('No answer from the thermometer, connecting again');
+    const peripheral = this._peripheral;
+    this._peripheral = null;
+    this._notifyChar = null;
+    this._writeChar  = null;
+    peripheral.disconnect().catch(() => {});
   }
 
   _stopPoll() {
@@ -587,10 +612,10 @@ class ToGrillDevice extends ProbeDevice {
   _onRaw(data) {
     const hex = Buffer.isBuffer(data) ? data.toString('hex') : String(data);
     const now  = Date.now();
+    this._lastHeard = now;
     if (hex === this._lastRawHex && now - this._lastRawTime < 500) return;
     this._lastRawHex  = hex;
     this._lastRawTime = now;
-    this.log(`RAW: ${hex}`);
     this._onNotify(data);
   }
 
@@ -660,6 +685,16 @@ class ToGrillDevice extends ProbeDevice {
       : p.channels.length;
     const nProbes = Math.min(4, probeSlots);
 
+    // A faulty reading is not an unplugged probe: keep the last temperature for a while.
+    for (let i = 0; i < nProbes; i++) {
+      if (!p.faulty.includes(i)) {
+        delete this._faultSince[i];
+      } else {
+        this._faultSince[i] ??= Date.now();
+        if (Date.now() - this._faultSince[i] < FAULT_MS) p.channels[i] = this._lastChannels[i] ?? null;
+      }
+    }
+
     // Which probes are plugged in right now, read straight from the raw frame so
     // it works even when a probe's capabilities are currently hidden.
     const active = new Set();
@@ -701,7 +736,9 @@ class ToGrillDevice extends ProbeDevice {
       this._visSig = sig;
       this.log(`Visible probes: [${[...active].map(i => i + 1).join(', ') || 'none'}] `
         + `(channels=${JSON.stringify(p.channels)}, ambient=${hasAmbient})`);
-      await this._syncProbeVisibility(active, hasAmbient);
+      // One change at a time, or a probe that comes straight back could lose its controls.
+      this._visJob = (this._visJob ?? Promise.resolve()).then(() => this._syncProbeVisibility(active, hasAmbient));
+      await this._visJob;
     }
 
     // Push the live temperatures for the probes that are shown.
@@ -734,7 +771,7 @@ class ToGrillDevice extends ProbeDevice {
     try {
       await this._write(protocol.encodeAckAlarm());
     } catch (e) {
-      this.log(`Auto-silence failed: ${e.message}`);
+      this.log(`Auto-silence failed: ${this._reason(e)}`);
     }
   }
 

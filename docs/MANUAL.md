@@ -50,7 +50,10 @@ they drive. 0 = off. The grill range is **0–280 °C**.
 ### Other alarms
 
 - **Probe Disconnected** — a reporting probe suddenly stopped (pulled out mid-cook).
-  Auto-resets after 5 minutes.
+  Auto-resets after 5 minutes. On the AT-02 the probe's target, min and max come back when you plug it in again.
+
+Bluetooth from the thermometers is not encrypted, so someone nearby could send false temperatures. Do not let a
+thermometer control locks, alarms or anything else that has to be safe.
 
 ### Probe names and Climate (device settings, gear icon)
 
@@ -138,7 +141,11 @@ grilltemperatur** som de styr. 0 = av. Grillintervallet är **0–280 °C**.
 ### Övriga larm
 
 - **Sond urkopplad** — en sond som rapporterade slutade plötsligt (urdragen mitt i
-  tillagningen). Återställs automatiskt efter 5 minuter.
+  tillagningen). Återställs automatiskt efter 5 minuter. På AT-02 kommer sondens mål, min och max tillbaka när du
+  sätter i den igen.
+
+Termometrarnas Bluetooth är inte krypterad, så någon i närheten kan skicka falska temperaturer. Låt inte en termometer
+styra lås, larm eller annat som måste vara säkert.
 
 ### Sondnamn och Klimat (enhetens inställningar, kugghjulet)
 

@@ -68,7 +68,7 @@ function at02(options = {}) {
   const device = new At02({ driverId: 'at02', values: values('at02'), ...options });
   device._initProbeControl();
   Object.assign(device, {
-    _disconnectedSet: new Set(), _prevActive: new Set(), _lastChannels: [], _visSig: null, _deviceStatus: null,
+    _disconnectedSet: new Set(), _prevActive: new Set(), _lastChannels: [], _faultSince: {}, _visSig: null, _deviceStatus: null,
   });
   const packet = async bytes => { device._lastRawHex = null; device._onRaw(togrill.wrapPayload(Buffer.from(bytes))); await settle(); await settle(); };
   const frame = (food, grill) => packet([0xA1, ...togrill.tempToBytes(food), ...Array(10).fill(0xFF), ...togrill.tempToBytes(grill)]);

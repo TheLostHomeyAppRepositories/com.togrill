@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { manifest, locales } = require('./helpers');
+const { both, manifest, locales } = require('./helpers');
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -99,5 +99,26 @@ test('the pairing pages take every text from the language files', () => {
     for (const key of keys) for (const lang of ['en', 'sv']) assert.equal(typeof key.split('.').reduce((o, k) => o?.[k], locales[lang]), 'string', `${lang} ${key}`);
     const visible = page.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').trim();
     assert.equal(visible, '', driver);
+  }
+});
+
+test('the log never holds names or addresses of Bluetooth devices, or the Typhur user id', () => {
+  for (const file of files().filter(f => /^(app|lib|drivers).*\.js$/.test(f))) {
+    for (const line of read(file).split('\n').filter(l => /this\.(log|error)\(/.test(l))) {
+      assert.doesNotMatch(line, /localName|\$\{uuid|\ba\.uuid|ad\.uuid|peripheralUuid|(?<!!!receipt\.)userId|RAW/, `${file}: ${line.trim()}`);
+    }
+  }
+});
+
+test('the address of a thermometer is removed from the error texts of Homey', async () => {
+  for (const make of Object.values(both)) {
+    const { device } = make({ store: { peripheralUuid: 'a1b2c3d4e5f6' } });
+    Object.assign(device, { _connecting: false, _peripheral: null, _stopped: false, _failures: 0, _retry: () => {} });
+    const lines = [];
+    device.log = device.error = (...args) => lines.push(args.join(' '));
+    device.homey.ble = { find: async () => { throw new Error('Peripheral Not Found: a1b2c3d4e5f6'); }, discover: async () => [] };
+    await device._connect();
+    assert.ok(lines.some(l => l.includes('Connect failed')));
+    assert.doesNotMatch(lines.join('\n'), /a1b2c3d4e5f6/);
   }
 });

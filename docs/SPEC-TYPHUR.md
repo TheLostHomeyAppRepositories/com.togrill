@@ -97,6 +97,9 @@ Temperature: value / 10 = °F, then (°F - 32) x 5 / 9, shown with one decimal (
   device is set unavailable with a text about the phone app, and it comes back by itself.
 - Frames of 180 bytes, or 20 on every other attempt if a connection fails.
 - Reconnect: 10 s, then double the wait up to 60 s. `onDeleted` and `onUninit` clear timers and disconnect.
+- No status for 3 minutes, although Homey asks every minute: the link is dropped and connected again.
+- Refused by the base after it was paired: store `paired` becomes false, so the next app start asks for OK on the base.
+- "Probe disconnected" clears when no probe is `lost`. A `lost` probe keeps its reached target, a charger resets it.
 
 `_targetOf(n)` returns `measure_temperature.targetN`, so the shared alarm uses the target from the base.
 

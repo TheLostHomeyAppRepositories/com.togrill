@@ -7,6 +7,7 @@ const protocol    = require('../../lib/typhur-protocol');
 const RECONNECT_MIN_MS = 10_000;
 const RECONNECT_MAX_MS = 60_000;
 const STATUS_MS        = 60_000;   // ask for a status only when nothing came for this long
+const SILENT_MS        = 180_000;  // no status for this long: the link is dead
 const RECEIPT_MS       = 10_000;
 const CONFIRM_MS       = 35_000;   // time to tap OK on the base
 const FRAGMENT_MS      = 50;
@@ -153,7 +154,7 @@ class TyphurDevice extends ProbeDevice {
       this.log('Session started');
       await this._send('device:status:request', {});
     } catch (err) {
-      this.error(`Connect failed: ${err.message}`);
+      this.error(`Connect failed: ${this._reason(err)}`);
       this._maxFrame = this._maxFrame === BIG_FRAME ? SMALL_FRAME : BIG_FRAME;
       // One failed attempt is normal, for example when the phone app just let go.
       if (++this._failures === 2) await this.setUnavailable(this.homey.__('typhur.no_contact')).catch(this.error);
@@ -185,8 +186,16 @@ class TyphurDevice extends ProbeDevice {
   }
 
   _askIfQuiet() {
-    if (!this._session || Date.now() - this._lastStatus < STATUS_MS) return;
-    this._send('device:status:request', {}).catch(err => this.error(`Status request failed: ${err.message}`));
+    const quiet = Date.now() - this._lastStatus;
+    if (!this._session || quiet < STATUS_MS) return;
+    if (quiet >= SILENT_MS) {  // the link can die without a disconnect
+      this.log('No status from the base, connecting again');
+      const peripheral = this._peripheral;
+      this._onDisconnect(peripheral);
+      peripheral.disconnect().catch(() => {});
+      return;
+    }
+    this._send('device:status:request', {}).catch(err => this.error(`Status request failed: ${this._reason(err)}`));
   }
 
   // ── Session. The user ID can be a Typhur account ID: never log it. ────────
@@ -202,7 +211,10 @@ class TyphurDevice extends ProbeDevice {
       if (!receipt.userId || receipt.userId === userId) break;
       userId = receipt.userId;
     }
-    if (this.getStoreValue('paired')) return false;
+    if (this.getStoreValue('paired')) {
+      await this.setStoreValue('paired', false);  // ask the base at the next start, as the text says
+      return false;
+    }
 
     userId = Array.from({ length: 18 }, (_, i) => crypto.randomInt(i ? 0 : 1, 10)).join('');
     this.log('Asking the base to pair, waiting for OK on the base');
@@ -218,7 +230,8 @@ class TyphurDevice extends ProbeDevice {
   async _trusted(userId) {
     await this.setStoreValue('userId', userId);
     await this.setStoreValue('paired', true);
-    this._session = true;
+    this._session    = true;
+    this._lastStatus = Date.now();
     return true;
   }
 
@@ -328,7 +341,7 @@ class TyphurDevice extends ProbeDevice {
       if (food !== null) {
         this._evaluateProbeAlarms(n - 1, food);
       } else {  // in the charger or lost
-        this._probeTargetReached.delete(n - 1);
+        if (!lost) this._probeTargetReached.delete(n - 1);  // a short dropout is still the same cook
         await this._set(`alarm_generic.probe${n}`, false);
       }
     }
@@ -356,7 +369,7 @@ class TyphurDevice extends ProbeDevice {
     if (state === 'lost') {
       this._raiseProbeDisconnected();
       this._trgDisconnected.trigger(this, this._probeTokens(n), {}).catch(this.error);
-    } else if (prev === 'lost') {
+    } else if (prev === 'lost' && this.getCapabilityValue(`typhur_state.probe${3 - n}`) !== 'lost') {
       this._clearProbeDisconnected();
     }
     if (state === 'remove') this._trgRemove.trigger(this, this._probeTokens(n), {}).catch(this.error);

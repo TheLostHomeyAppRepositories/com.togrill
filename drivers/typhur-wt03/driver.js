@@ -9,7 +9,7 @@ class TyphurDriver extends Homey.Driver {
     const ads = await this.homey.ble.discover([], 10000);
     const typhur = ads.filter(ad => /^(Typhur|TM-)/i.test(ad.localName || ''));
     for (const ad of typhur) {
-      this.log(`Seen: name=${ad.localName} type=${ad.manufacturerData?.[0]} rssi=${ad.rssi}`);
+      this.log(`Seen: type=${ad.manufacturerData?.[0]} rssi=${ad.rssi}`);
     }
     const found = typhur.filter(ad => isWt03(ad.localName, ad.manufacturerData));
     this.log(`Scan: ${ads.length} device(s), ${typhur.length} Typhur, ${found.length} Sync Dual`);

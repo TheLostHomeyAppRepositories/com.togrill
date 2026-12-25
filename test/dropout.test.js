@@ -1,0 +1,116 @@
+'use strict';
+
+// A lost probe, a faulty reading or a silent link must never cost the user an alert.
+const test = require('node:test');
+const assert = require('node:assert');
+const { at02, typhurDual, count, settle } = require('./helpers');
+
+const many = async () => { for (let i = 0; i < 40; i++) await settle(); };
+const FAULTS = [[0xEF, 0xFF], [0xF0, 0x00], [0x80, 0x00]];
+const frame = (hi, lo) => [0xA1, hi, lo, ...Array(10).fill(0xFF), 0, 200];
+
+test('ToGrill AT-02: a probe pulled out and put back keeps its target and limits', async () => {
+  const t = at02(); const v = t.device.values;
+  await t.target(60); v['togrill_min.probe1'] = 5; v['togrill_max.probe1'] = 70; v['togrill_taste.probe1'] = 'medium';
+  await t.read(40); await t.lost(); await many();
+  assert.ok(!('target_temperature.probe1' in v));
+  await t.read(45); await many();
+  assert.deepEqual(['target_temperature', 'togrill_min', 'togrill_max', 'togrill_taste'].map(c => v[`${c}.probe1`]), [60, 5, 70, 'medium']);
+  await t.read(65);
+  assert.equal(count(t.device, 'probe_reached_target'), 1);
+  t.device._stopProbeControl();
+});
+
+test('ToGrill AT-02: pulled out and put back at once, nothing disappears', async () => {
+  const t = at02(); await t.target(60); await t.read(40);
+  await Promise.all([t.lost(), t.read(45)]); await many();
+  assert.equal(t.device.values['target_temperature.probe1'], 60);
+  t.device._stopProbeControl();
+});
+
+test('ToGrill AT-02: faulty readings are skipped, but not for more than a minute', async ctx => {
+  for (const [hi, lo] of FAULTS) {
+    const t = at02(); await t.target(60); await t.read(40);
+    await t.packet(frame(hi, lo)); await many();
+    assert.equal(count(t.device, 'probe_disconnected'), 0);
+    assert.equal(t.device.values['measure_temperature.probe1'], 40);
+    await t.read(65);
+    assert.equal(count(t.device, 'probe_reached_target'), 1);
+    await t.packet(frame(hi, lo));
+    const later = Date.now() + 61_000;
+    const clock = ctx.mock.method(Date, 'now', () => later);
+    await t.packet(frame(hi, lo)); await many();
+    assert.equal(count(t.device, 'probe_disconnected'), 1);
+    clock.mock.restore();
+    t.device._stopProbeControl();
+  }
+});
+
+test('Typhur Sync Dual: the disconnected alarm stays on while one probe is still lost', async () => {
+  const { device } = typhurDual();
+  const both = async (a, b) => {
+    device._onMessage({ cmdType: 'WT03:status:report', cmdData: { batteryValue: 90, probes: [{ probeColor: 'dark', cookingState: a }, { probeColor: 'bright', cookingState: b }] } });
+    await many();
+  };
+  const alarm = () => device.values['alarm_generic.probe_disconnected'];
+  await both('cooking', 'cooking'); await both('lost', 'lost'); assert.equal(alarm(), true);
+  await both('lost', 'cooking'); assert.equal(alarm(), true);
+  await both('cooking', 'cooking'); assert.equal(alarm(), false);
+  device._stopProbeControl();
+});
+
+test('Typhur Sync Dual: short dropouts do not repeat the alert, a new cook does', async () => {
+  const t = typhurDual(); await t.target(60); await t.read(62);
+  for (let i = 0; i < 3; i++) { await t.lost(); await t.read(62); }
+  assert.equal(count(t.device, 'probe_reached_target'), 1);
+  await t.report({ cookingState: 'charging' }); await t.read(62);
+  assert.equal(count(t.device, 'probe_reached_target'), 2);
+  t.device._stopProbeControl();
+});
+
+test('Typhur Sync Dual: a base that forgot Homey is asked again at the next start', async () => {
+  const { device } = typhurDual({ store: { paired: true, userId: '1'.repeat(18) } });
+  const asked = [];
+  device._trust = async (_, mode) => { asked.push(mode); return [{ success: mode === 'pair', errorCode: 1 }]; };
+  device._send = async () => {};
+  assert.equal(await device._startSession(), false);
+  assert.deepEqual(asked, ['direct']);        // not at once: it lights up the base
+  assert.equal(await device._startSession(), true);
+  assert.deepEqual(asked, ['direct', 'direct', 'pair']);
+});
+
+test('Typhur Sync Dual: a silent link is dropped and connected again', async ctx => {
+  const { device, read } = typhurDual();
+  let dropped = 0; let retries = 0;
+  Object.assign(device, { _session: true, _peripheral: { disconnect: async () => { dropped++; } }, _send: async () => {}, _retry: () => { retries++; } });
+  await read(45);
+  const start = Date.now(); let minutes = 0;
+  ctx.mock.method(Date, 'now', () => start + minutes * 60_000);
+  for (minutes = 1; minutes <= 2; minutes++) device._askIfQuiet();
+  assert.equal(dropped, 0);
+  for (minutes = 3; minutes <= 6; minutes++) device._askIfQuiet();
+  assert.deepEqual([dropped, retries, device._peripheral, device._session], [1, 1, null, false]);
+});
+
+test('ToGrill AT-02: a silent link is dropped, and a late goodbye does not touch the new link', async ctx => {
+  ctx.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1e12 });
+  const { device, packet } = at02();
+  Object.assign(device.homey, { setInterval, clearInterval, setTimeout, clearTimeout });
+  const links = [];
+  device.homey.ble = { find: async () => ({ connect: async () => {
+    const link = { dropped: 0, once: (_, goodbye) => { link.goodbye = goodbye; }, disconnect: async () => { link.dropped++; } };
+    links.push(link); return link;
+  } }) };
+  Object.assign(device, { setAvailable: async () => {}, getStoreValue: () => 'x', _subscribe: async () => { device._writeChar = { write: async () => {} }; device._startPoll(); } });
+  await device._connect();
+  const run = async s => { for (let i = 0; i < s / 10; i++) { ctx.mock.timers.tick(10_000); for (let j = 0; j < 10; j++) await Promise.resolve(); } };
+  await run(100); await packet([0xA0, 90, 0, 11, 0, 0xC0, 5]); await run(100);
+  assert.equal(links[0].dropped, 0);          // it answered, so it stays
+  await run(60);
+  assert.equal(links[0].dropped, 1);
+  assert.equal(device._peripheral, null);
+  await device._connect();
+  links[0].goodbye();
+  assert.equal(device._peripheral, links[1]);
+  device._stopPoll();
+});
